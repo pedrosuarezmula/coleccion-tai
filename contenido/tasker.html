@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan TAI · Tasker y Telegram</title>
+<meta name="claude:search" content="Página de configuración del plan de estudio TAI: vista previa y personalización del mensaje de cada mañana, generador de scripts para Tasker y datos para el bot de Telegram, con avisos al coger el móvil en horario de estudio. Comparte los datos guardados en el dispositivo con la página principal del plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5350,#b9aaa4);--paper:light-dark(#fff6f2,#271d19);--line:light-dark(#efc9bf,#3d2f2a);--teal:light-dark(#0d7680,#4fb3bc);--tealsoft:light-dark(#a9d8db,#2d5a5e);--claret:light-dark(#990f3d,#e0688f);--onteal:light-dark(#fff,#0d1a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h2{font-size:26px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:0 10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.small{font-size:13px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<body>
+
+<style>
+.hero{background:var(--teal);color:var(--onteal)}
+.hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px;padding-block:28px 30px;align-items:end}
+.big{font-size:clamp(84px,16vw,168px);font-weight:800;line-height:.9;letter-spacing:-.03em}
+.hero h1{font-size:clamp(32px,5vw,48px)}
+.hero label{display:block;font-size:14px;margin:14px 0 6px}
+.hero input{background:transparent;border-color:currentColor;color:inherit}
+.pill{display:inline-block;font-size:13px;font-weight:600;border:1.5px solid currentColor;border-radius:99px;padding:2px 10px}
+.meter{height:12px;border-radius:99px;background:rgb(255 255 255 / .25);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:currentColor}
+.sync{margin-top:12px;background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px}.sync p{margin:0}.sync .row{margin-top:10px}.sync button{border-color:var(--ink);color:var(--ink)}
+</style>
+<header class="hero">
+  <div class="wrap" style="display:block;padding-block:22px 24px">
+    <p style="margin:0"><a href="index.html" style="color:inherit;font-weight:600">← Volver al plan</a></p>
+    <h1 style="margin-top:12px">Mensaje, Tasker y Telegram</h1>
+    <p class="small" style="color:inherit;opacity:.85;margin:10px 0 0" id="saveNote">Guardado solo en este dispositivo</p>
+  </div>
+</header>
+
+<style>
+.tk{background:var(--ink);color:var(--bg);margin-top:0}
+.tk .wrap{padding-block:30px 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 40px}
+.tk h2{color:inherit}
+.tk ol{padding-left:22px;margin:12px 0 0}.tk li{margin-bottom:10px}
+.tk code{background:rgb(127 127 127 / .22);padding:1px 5px;border-radius:4px;font-size:14px}
+.tk button{border-color:currentColor;color:inherit}
+.tk pre{background:rgb(127 127 127 / .16);border-radius:10px;padding:14px;font-size:12px;max-height:260px;margin:10px 0 0}
+.tk .msg{white-space:pre-wrap;background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:15px;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.tf{display:grid;gap:12px;margin-top:12px}
+.tf label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.tf label span{font-weight:400;opacity:.8;font-size:13px}
+.tf input,.tf textarea{background:var(--bg);color:var(--ink);border-color:transparent}
+.tf textarea{font:inherit;font-size:16px;border-radius:10px;padding:10px;resize:vertical}
+.warn{background:var(--claret);color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0 0}
+.tg{margin-top:12px;display:grid;gap:8px}
+.tg div{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;background:rgb(127 127 127 / .16);border-radius:10px;padding:8px 10px}
+.tg b{font-size:13px}.tg code{background:none;padding:0;font-size:13px}
+@media(max-width:480px){.tg div{grid-template-columns:1fr auto}.tg b{grid-column:1/-1}}
+</style>
+<section class="tk" aria-labelledby="tkT">
+  <div class="wrap">
+    <div>
+      <h2 id="tkT">Mensaje de cada mañana</h2>
+      <p style="margin:10px 0 0">Así te llegará el mensaje de hoy (o del primer día del plan, si aún no ha empezado):</p>
+      <div class="msg" id="msg"></div>
+      <div class="row"><button id="copyMsg">Copiar mensaje</button><span id="copyMsgOk" class="small" style="color:inherit"></span></div>
+
+      <h3 style="font-size:20px;margin-top:28px">Personalizar el mensaje</h3>
+      <form id="txtf" class="tf">
+        <label>Saludo inicial<input id="tSal" placeholder="¡Buenos días!"></label>
+        <p class="small" style="color:inherit;opacity:.85;margin:0">Escribe una frase por línea. Cada grupo va rotando sus frases y no repite ninguna hasta haberlas usado todas.</p>
+        <label>Lunes, miércoles y viernes<textarea id="tLXV" rows="5"></textarea></label>
+        <label>Martes y jueves<textarea id="tMJ" rows="5"></textarea></label>
+        <label>Sábados<textarea id="tSAB" rows="4"></textarea></label>
+        <label>Domingos y festivos <span>días de descanso</span><textarea id="tDes" rows="3"></textarea></label>
+                <label>Despedida al final del mensaje <span>opcional, sale todos los días</span><input id="tCie" placeholder="Ej.: ¡A por la plaza!"></label>
+        <div class="row"><button type="submit" class="pri">Guardar mensaje</button><button type="button" id="tRes">Restaurar textos originales</button><span id="tOk" class="small" style="color:inherit"></span></div>
+      </form>
+    </div>
+    <div>
+      <h3 style="font-size:20px">Tasker y Telegram</h3>
+      <p id="tkWarn" class="warn" hidden></p>
+      <div class="row"><button id="copyTk" class="pri">Copiar script para Tasker</button><span id="copyTkOk" class="small" style="color:inherit"></span></div>
+      <p class="small" style="color:inherit;opacity:.85">El script lleva dentro el plan, la fecha del examen y tus textos. Cada vez que cambies algo, la app te avisará aquí de que lo vuelvas a copiar.</p>
+
+      <h3 style="font-size:18px;margin-top:22px">Datos de Telegram</h3>
+      <p class="small" style="color:inherit;opacity:.85">Escribe tu token y tu ID y la app te prepara lo que hay que pegar en Tasker. Se quedan solo en este navegador y no van en la copia de seguridad.</p>
+      <div class="tf">
+        <label>Token del bot<input id="tgTok" autocomplete="off" spellcheck="false" placeholder="123456789:AAH…"></label>
+        <label>Tu ID de chat<input id="tgId" inputmode="numeric" autocomplete="off" placeholder="123456789"></label>
+      </div>
+      <div id="tgOut"></div>
+      <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Ver el script</summary><pre><code id="tkCode"></code></pre></details>
+
+      <h3 style="font-size:20px;margin-top:30px">Avisos al coger el móvil</h3>
+      <p class="small" style="color:inherit;opacity:.85">Cada vez que desbloquees el móvil en tu horario de estudio, Tasker te mostrará una de estas frases. Solo avisa los días con tareas y dentro de sus horas, así que los domingos y festivos no salta.</p>
+      <form id="avf" class="tf">
+        <label>Frases de aviso <span>una por línea, sale una al azar</span><textarea id="avFr" rows="6"></textarea></label>
+        <label style="flex-direction:row;align-items:center;gap:10px;font-weight:400"><input type="checkbox" id="avAnki" style="width:22px;height:22px;min-height:0"> No avisar en las horas de Anki (por si lo repasas en el móvil)</label>
+        <label style="flex-direction:row;align-items:center;gap:10px;font-weight:400"><input type="checkbox" id="avPr" style="width:22px;height:22px;min-height:0"> Modo prueba: avisar siempre, a cualquier hora y cualquier día</label>
+        <div class="row" style="margin-top:0"><button type="submit">Guardar avisos</button><span id="avOk" class="small" style="color:inherit"></span></div>
+      </form>
+      <p id="avWarn" class="warn" hidden></p>
+      <div class="row"><button id="copyAv" class="pri">Copiar script de avisos</button><span id="copyAvOk" class="small" style="color:inherit"></span></div>
+      <p class="small" style="color:inherit;opacity:.85" id="avHoy"></p>
+      <p class="small" style="color:inherit;opacity:.85">Para contar el tiempo de uso, Tasker necesita además una tarea que se lance al apagar la pantalla. Su script no cambia nunca: se copia una sola vez.</p>
+      <div class="row"><button id="copyOff">Copiar script de pantalla apagada</button></div>
+
+      <h3 style="font-size:20px;margin-top:30px">WhatsApp de la oposición</h3>
+      <p class="small" style="color:inherit;opacity:.85">Cada noche a las 22:00 Tasker te pregunta si mañana hay que leer el grupo y a qué hora. Si dices que sí, el mensaje de la mañana lo añade a tus tareas y los avisos del móvil se callan media hora desde esa hora.</p>
+      <div class="row"><button id="copyWa" class="pri">Copiar script de la noche</button><span id="copyWaOk" class="small" style="color:inherit"></span></div>
+      <p class="small" style="color:inherit;opacity:.85">Este script no cambia nunca: se copia una sola vez.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.cm{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.cm[hidden]{display:none}
+.cm>div{background:var(--bg);color:var(--ink);border-radius:14px;padding:18px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.cm textarea{flex:1;min-height:180px;width:100%;font:12px/1.45 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);resize:none}
+.cm .row{margin:0}
+</style>
+<div id="cm" class="cm" hidden role="dialog" aria-modal="true" aria-labelledby="cmT">
+  <div>
+    <h3 id="cmT" style="font-size:20px"></h3>
+    <p id="cmS" class="small" style="margin:0" role="status"></p>
+    <textarea id="cmX" readonly aria-label="Texto para copiar"></textarea>
+    <div class="row"><button id="cmSel" class="pri">Seleccionar todo</button><button id="cmDl">Descargar como archivo</button><button id="cmC">Cerrar</button></div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
