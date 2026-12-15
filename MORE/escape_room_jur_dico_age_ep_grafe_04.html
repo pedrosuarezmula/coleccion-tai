@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room Jurídico · Epígrafe 04 (TREBEP, Ley 19/2013 y Agenda 2030)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          },
+          colors: {
+            juridico: {
+              ink: '#0f172a',
+              navy: '#1e3a5f',
+              gold: '#b45309',
+              parchment: '#f8fafc',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .legal-quote {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    /* Transiciones suaves para cajones y paneles */
+    .drawer-transition {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    /* Estilo sutil de papel normativo */
+    .syllabus-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- CABECERA ACADÉMICA DE LA OPOSICIÓN -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-serif font-bold text-lg">
+          §4
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">
+              ESCAPE ROOM JURÍDICO · EPÍGRAFE 04
+            </h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
+              Rigor Oposiciones
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 truncate max-w-md sm:max-w-xl">
+            TREBEP (RDL 5/2015) · Ley 19/2013 de Transparencia y Buen Gobierno · Agenda 2030 y ODS
+          </p>
+        </div>
+      </div>
+
+      <!-- Indicadores de Sala, Puntuación, Tiempo y Notas -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs font-medium">
+        <div class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center gap-1.5">
+          <span class="text-slate-400">Sala:</span>
+          <span id="hud-room" class="font-bold text-amber-300">1 / 12</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center gap-1.5">
+          <span class="text-slate-400">Puntos:</span>
+          <span id="hud-score" class="font-bold text-emerald-300">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center gap-1.5 font-mono">
+          <span class="text-slate-400">⏱</span>
+          <span id="hud-timer" class="font-semibold text-slate-100">00:00</span>
+        </div>
+        <button id="btn-open-notes" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+          <span>📘</span>
+          <span>Guía Normativa</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso de esclusas superadas -->
+    <div class="w-full h-1.5 bg-slate-800">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500 transition-all duration-500" style="width: 8.33%"></div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- PANEL IZQUIERDO (4 cols): ENUNCIADO DE CONVOCATORIA Y MAPA DE SALAS -->
+    <aside class="lg:col-span-4 space-y-5">
+      <!-- Recuadro del epígrafe literal de la imagen -->
+      <div class="syllabus-card rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+            Texto de Convocatoria (Epígrafe 4)
+          </span>
+          <span id="block-tag" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">
+            Bloque I · TREBEP
+          </span>
+        </div>
+        <blockquote class="legal-quote text-sm text-slate-700 leading-relaxed border-l-2 border-amber-500 pl-3.5 italic">
+          “4. El texto refundido del Estatuto Básico del Empleo Público y demás normativa de aplicación: derechos y deberes, formas de provisión de puestos, promoción interna y carrera profesional; situaciones administrativas, incompatibilidades y régimen sancionador. La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno. La Agenda 2030 y los Objetivos de Desarrollo Sostenible.”
+        </blockquote>
+      </div>
+
+      <!-- Mapa interactivo de 12 salas -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Recorrido de Salas (12 Retos)
+          </h2>
+          <span id="unlocked-count" class="text-xs font-semibold text-slate-700">0 abiertas</span>
+        </div>
+        <div id="room-map" class="grid grid-cols-6 gap-2">
+          <!-- Generado por JavaScript -->
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Resuelta
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-900 inline-block"></span> Sala actual
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> Pendiente
+          </span>
+        </div>
+      </div>
+
+      <!-- Reglas del Escape Room -->
+      <div class="bg-slate-900 text-slate-200 rounded-2xl p-5 shadow-sm text-xs space-y-2">
+        <h3 class="font-bold text-amber-300 uppercase tracking-wider text-[11px]">
+          Dinámica del Escape Room
+        </h3>
+        <p class="leading-relaxed text-slate-300">
+          Cada sala representa una prueba jurídica sobre los contenidos del epígrafe 4. Responde con precisión para desbloquear la siguiente esclusa y acumular puntuación.
+        </p>
+        <p class="leading-relaxed text-slate-400">
+          Puedes solicitar <strong class="text-slate-200">Pistas</strong> cuando lo necesites (reducen ligeramente la bonificación de la sala, pero evitan bloqueos).
+        </p>
+      </div>
+    </aside>
+
+    <!-- PANEL DERECHO (8 cols): RETO ACTIVO, RESPUESTA Y RETROALIMENTACIÓN JURÍDICA -->
+    <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Encabezado de la sala -->
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span id="room-subtitle" class="text-xs font-bold uppercase tracking-wider text-amber-700">
+            Sala 01 · Derechos y Deberes (TREBEP)
+          </span>
+          <h2 id="room-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+            Cargando reto...
+          </h2>
+        </div>
+        <span id="room-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300/70">
+          🔒 Cerradura activa
+        </span>
+      </div>
+
+      <!-- Cuerpo de la pregunta -->
+      <div class="p-6 space-y-5">
+        <div id="question-context" class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 leading-relaxed">
+          <!-- Supuesto práctico o enunciado normativo -->
+        </div>
+
+        <div>
+          <p id="question-prompt" class="text-base font-semibold text-slate-900 mb-3.5">
+            <!-- Pregunta principal -->
+          </p>
+
+          <!-- Contenedor de opciones o campo interactivo -->
+          <div id="interaction-area" class="space-y-2.5">
+            <!-- Generado dinámicamente según el tipo de reto -->
+          </div>
+        </div>
+
+        <!-- Botonera de acción y pistas -->
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-hint-1" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition cursor-pointer">
+              💡 Pista 1 · Enfoque normativo
+            </button>
+            <button id="btn-hint-2" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer">
+              🔎 Pista 2 · Precepto clave
+            </button>
+          </div>
+
+          <button id="btn-submit" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            Verificar respuesta
+          </button>
+        </div>
+
+        <!-- Área de pistas desplegadas -->
+        <div id="hints-container" class="space-y-2.5 hidden">
+          <div id="hint-1-box" class="hidden p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-950">
+            <span class="font-bold block mb-0.5">Pista 1 (Orientación jurídica):</span>
+            <span id="hint-1-text"></span>
+          </div>
+          <div id="hint-2-box" class="hidden p-3.5 rounded-xl bg-slate-100 border border-slate-300 text-xs sm:text-sm text-slate-800">
+            <span class="font-bold block mb-0.5">Pista 2 (Referencia de artículo / concepto):</span>
+            <span id="hint-2-text"></span>
+          </div>
+        </div>
+
+        <!-- Mensaje de error / aviso de validación -->
+        <div id="validation-alert" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900">
+          <p id="validation-message" class="font-medium"></p>
+        </div>
+
+        <!-- Explicación académica detallada al superar el reto -->
+        <div id="feedback-panel" class="hidden p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-900">
+              <span>🔓</span>
+              <span id="feedback-heading">Sala desbloqueada · Respuesta correcta</span>
+            </span>
+            <span id="feedback-points" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-200/80 text-emerald-950">
+              +100 pts
+            </span>
+          </div>
+          <p id="feedback-text" class="text-sm text-slate-800 leading-relaxed"></p>
+          <div class="pt-2 flex justify-end">
+            <button id="btn-next-room" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold transition shadow-sm cursor-pointer">
+              Pasar a la siguiente sala →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PANTALLA FINAL DE ESCAPE COMPLETADO -->
+  <section id="completion-screen" class="hidden max-w-3xl w-full mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-7 sm:p-10 text-center space-y-6">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-3xl">
+        🎓
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+          Escape Room Completado · Epígrafe 04 Superado
+        </p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Has desbloqueado las 12 salas normativas
+        </h2>
+        <p class="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+          Has repasado los puntos esenciales del TREBEP (RDL 5/2015), la Ley 19/2013 de transparencia, acceso a la información pública y buen gobierno, y la Agenda 2030 / ODS.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+        <div>
+          <div class="text-[11px] uppercase font-semibold text-slate-500">Puntuación</div>
+          <div id="summary-score" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase font-semibold text-slate-500">Tiempo</div>
+          <div id="summary-time" class="text-xl font-extrabold text-slate-900 mt-0.5 font-mono">00:00</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase font-semibold text-slate-500">Intentos fallidos</div>
+          <div id="summary-errors" class="text-xl font-extrabold text-rose-700 mt-0.5">0</div>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase font-semibold text-slate-500">Pistas usadas</div>
+          <div id="summary-hints" class="text-xl font-extrabold text-amber-700 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <div id="summary-evaluation" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm font-medium text-amber-950">
+        <!-- Evaluación cualitativa -->
+      </div>
+
+      <div class="pt-2">
+        <button id="btn-restart" type="button" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition cursor-pointer">
+          Reiniciar el Escape Room
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAJÓN LATERAL / MODAL DE GUÍA NORMATIVA DE CONSULTA -->
+  <div id="notes-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] flex justify-end">
+    <div id="notes-drawer" class="drawer-transition w-full max-w-lg bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Guía Normativa de Apoyo · Epígrafe 4</h3>
+          <p class="text-xs text-slate-300">Síntesis académica para repaso rápido</p>
+        </div>
+        <button id="btn-close-notes" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center cursor-pointer" aria-label="Cerrar guía">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed flex-1">
+        <article class="space-y-1.5">
+          <h4 class="font-bold text-slate-900 text-base border-b border-slate-200 pb-1">
+            1. TREBEP (RDL 5/2015, de 30 de octubre)
+          </h4>
+          <p><strong>Derechos y deberes (Tít. III):</strong> derechos individuales y de ejercicio colectivo; deber de actuar con arreglo a los principios de objetividad, integridad, neutralidad, responsabilidad, imparcialidad, confidencialidad, dedicación al servicio público y transparencia (código de conducta, arts. 52-54).</p>
+          <p><strong>Carrera y promoción interna (Tít. III, Cap. II):</strong> carrera horizontal, vertical, promoción interna vertical y horizontal.</p>
+          <p><strong>Provisión de puestos (Tít. V, Cap. III):</strong> procedimientos ordinarios (concurso y libre designación), además de figuras como movilidad, comisión de servicios o adscripción por necesidades del servicio según normativa aplicable.</p>
+          <p><strong>Situaciones administrativas (Tít. VI):</strong> servicio activo, servicios especiales, servicio en otras Administraciones Públicas, excedencia (voluntaria por interés particular, por agrupación familiar, por cuidado de familiares, por razón de violencia de género o violencia terrorista) y suspensión de funciones.</p>
+          <p><strong>Incompatibilidades y régimen sancionador (Tít. VII y normativa de incompatibilidades, p. ej., Ley 53/1984):</strong> prohibición de desempeñar actividades incompatibles con el servicio público; faltas disciplinarias muy graves, graves y leves, y sanciones (separación del servicio, despido disciplinario del personal laboral, suspensión firme, traslado forzoso, apercibimiento).</p>
+        </article>
+
+        <article class="space-y-1.5">
+          <h4 class="font-bold text-slate-900 text-base border-b border-slate-200 pb-1">
+            2. Ley 19/2013, de 9 de diciembre
+          </h4>
+          <p>Regula la <strong>publicidad activa</strong>, el <strong>derecho de acceso a la información pública</strong> (arts. 12 y ss., límites del art. 14, protección de datos del art. 15, causas de inadmisión del art. 18, plazos y reclamación ante el Consejo de Transparencia y Buen Gobierno del art. 24) y el <strong>Buen Gobierno</strong> (Título II, principios de buen gobierno y régimen sancionador en materia de buen gobierno).</p>
+        </article>
+
+        <article class="space-y-1.5">
+          <h4 class="font-bold text-slate-900 text-base border-b border-slate-200 pb-1">
+            3. Agenda 2030 y Objetivos de Desarrollo Sostenible (ODS)
+          </h4>
+          <p>Marco global adoptado por la Asamblea General de la ONU en septiembre de 2015, articulado en <strong>17 ODS</strong> y <strong>169 metas</strong> (con horizonte 2030). En el ámbito de las Administraciones públicas destacan especialmente el <strong>ODS 16</strong> (paz, justicia e instituciones sólidas, eficaces, inclusivas y que rindan cuentas) y el <strong>ODS 17</strong> (alianzas para lograr los objetivos), junto con la coherencia de políticas y la igualdad de género (ODS 5) y el trabajo decente (ODS 8).</p>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BANCO DE 12 RETOS PROGRESIVOS DEL ESCAPE ROOM (EPÍGRAFE 04)
+     * Tipos soportados:
+     * - "mc": opción múltiple (4 opciones)
+     * - "tf": verdadero / falso con justificación normativa
+     * - "code": respuesta corta / verificación de artículo o concepto clave
+     */
+    const ROOMS = [
+      {
+        id: 1,
+        block: "Bloque I · TREBEP",
+        subtitle: "Sala 01 · Derechos y Deberes de los Empleados Públicos",
+        title: "Los deberes éticos y el código de conducta",
+        type: "mc",
+        context: "Un funcionario de carrera tramita un expediente de subvenciones en el que tiene un vínculo familiar directo con uno de los solicitantes y, además, filtra información reservada del procedimiento a un medio antes de que se dicte resolución.",
+        prompt: "¿Qué principios y deberes regulados en el Título III (Capítulo VI, Código de Conducta) del TREBEP resultan directamente comprometidos?",
+        options: [
+          "Imparcialidad, abstención ante conflictos de interés y deber de sigilo/confidencialidad respecto a los asuntos conocidos por razón de su cargo",
+          "Únicamente el derecho a la negociación colectiva y a la jornada reducida por motivos de conciliación",
+          "El principio de libre designación sin motivación y la dispensa del deber de obediencia a las leyes",
+          "Exclusivamente la responsabilidad contable ante el Tribunal de Cuentas sin incidencia disciplinaria"
+        ],
+        answerIndex: 0,
+        hint1: "Piensa en las reglas de conducta del empleado público vinculadas a la neutralidad, el conflicto de intereses y la reserva de información.",
+        hint2: "Revisa los artículos 52 a 54 del Texto Refundido del Estatuto Básico del Empleado Público (RDL 5/2015).",
+        explanation: "El Código de Conducta del TREBEP (arts. 52-54, RDL 5/2015) impone actuar con imparcialidad, evitar situaciones de conflicto de interés y mantener la debida confidencialidad y sigilo sobre los asuntos que conozcan por razón de su cargo o función."
+      },
+      {
+        id: 2,
+        block: "Bloque I · TREBEP",
+        subtitle: "Sala 02 · Carrera Profesional y Promoción Interna",
+        title: "Modalidades de carrera y promoción interna",
+        type: "mc",
+        context: "En el marco de la ordenación de los recursos humanos de una Administración Pública, se analizan los mecanismos de progresión profesional del personal funcionario de carrera.",
+        prompt: "Según el artículo 16 del TREBEP, ¿cuáles son las modalidades de carrera profesional de los funcionarios de carrera?",
+        options: [
+          "Carrera horizontal, carrera vertical, promoción interna vertical y promoción interna horizontal",
+          "Carrera ordinaria, carrera extraordinaria, promoción libre y consolidación automática de grado",
+          "Carrera administrativa, carrera estatutaria, promoción laboral y movilidad forzosa",
+          "Carrera directa, carrera indirecta, promoción temporal y habilitación provisional"
+        ],
+        answerIndex: 0,
+        hint1: "El artículo 16 del TREBEP distingue cuatro modalidades específicas mediante una combinación de dos adjetivos ('horizontal' y 'vertical') y 'promoción interna'.",
+        hint2: "Artículo 16.3 del Real Decreto Legislativo 5/2015.",
+        explanation: "Conforme al artículo 16.3 del TREBEP, las modalidades de carrera profesional de los funcionarios de carrera son: a) carrera horizontal, b) carrera vertical, c) promoción interna vertical y d) promoción interna horizontal."
+      },
+      {
+        id: 3,
+        block: "Bloque I · TREBEP",
+        subtitle: "Sala 03 · Provisión de Puestos de Trabajo",
+        title: "Procedimientos ordinarios de provisión de puestos",
+        type: "tf",
+        context: "La normativa general de función pública establece los mecanismos ordinarios para cubrir puestos de trabajo adscritos a personal funcionario.",
+        prompt: "Verdadero o falso: El concurso y la libre designación con convocatoria pública constituyen los procedimientos ordinarios de provisión de puestos de trabajo en el TREBEP.",
+        options: [
+          "Verdadero",
+          "Falso"
+        ],
+        answerIndex: 0,
+        hint1: "Compara qué procedimientos tienen carácter normal u ordinario frente a los supuestos excepcionales o de urgencia.",
+        hint2: "Artículo 78.2 del TREBEP (concurso como procedimiento normal y libre designación con convocatoria pública en los casos determinados).",
+        explanation: "Verdadero. El artículo 78.2 del TREBEP establece el concurso y la libre designación con convocatoria pública como procedimientos de provisión de puestos de trabajo, siendo el concurso el procedimiento normal."
+      },
+      {
+        id: 4,
+        block: "Bloque I · TREBEP",
+        subtitle: "Sala 04 · Situaciones Administrativas",
+        title: "Excedencia por cuidado de familiares y cómputo de tiempo",
+        type: "mc",
+        context: "Una funcionaria de carrera pasa a la situación de excedencia por cuidado de familiares durante dos años para atender a un familiar hasta el segundo grado de consanguinidad que, por razones de edad, accidente o enfermedad, no puede valerse por sí mismo.",
+        prompt: "¿Qué efecto jurídico produce este tiempo de permanencia en excedencia por cuidado de familiares conforme al TREBEP?",
+        options: [
+          "Es computable a efectos de trienios, carrera profesional, ascensos y derechos en el régimen de Seguridad Social que sea de aplicación",
+          "Supone la pérdida definitiva de la condición de funcionario de carrera y la baja sin reserva de puesto",
+          "No computa a ningún efecto y extingue el derecho al reingreso al servicio activo",
+          "Solo computa para antigüedad en la Seguridad Social, pero nunca para trienios ni carrera"
+        ],
+        answerIndex: 0,
+        hint1: "La excedencia por cuidado de familiares tiene un régimen protector reforzado respecto a la excedencia voluntaria por interés particular.",
+        hint2: "Artículo 89.3 del TREBEP (RDL 5/2015).",
+        explanation: "De acuerdo con el artículo 89.3 del TREBEP, el tiempo de permanencia en la situación de excedencia por cuidado de familiares es computable a efectos de trienios, carrera y derechos en el régimen de Seguridad Social que sea de aplicación, además de los derechos de reserva de puesto en los términos legalmente fijados."
+      },
+      {
+        id: 5,
+        block: "Bloque I · TREBEP",
+        subtitle: "Sala 05 · Situaciones Administrativas",
+        title: "Suspensión firme de funciones y límite temporal",
+        type: "code",
+        context: "Tras la tramitación de un procedimiento disciplinario o sentencia condenatoria, a un funcionario se le impone la situación de suspensión firme de funciones, quedando privado del ejercicio de sus funciones y de los derechos inherentes a su condición.",
+        prompt: "Escribe en número cuántos años como máximo puede durar la sanción de suspensión firme conforme al TREBEP (responde con el dígito, por ejemplo: 6).",
+        acceptedAnswers: ["6", "seis"],
+        hint1: "En el régimen disciplinario del TREBEP, la suspensión firme por falta muy grave tiene un tope temporal expresado en un único dígito.",
+        hint2: "Artículo 96.1.b) y artículo 90 del TREBEP: la suspensión firme no excederá de seis años.",
+        explanation: "Según los artículos 90 y 96.1.b) del TREBEP, la suspensión firme determinará la pérdida del puesto de trabajo cuando exceda de seis meses y, como sanción disciplinaria por falta muy grave, no podrá exceder de 6 años."
+      },
+      {
+        id: 6,
+        block: "Bloque I · TREBEP / Normativa Conexión",
+        subtitle: "Sala 06 · Incompatibilidades del Personal al Servicio de las AAPP",
+        title: "Regla general sobre compatibilidad de actividades",
+        type: "mc",
+        context: "Un empleado público que desempeña un puesto en el sector público solicita compatibilidad para ejercer una segunda actividad privada remunerada.",
+        prompt: "Conforme al régimen general de incompatibilidades del personal al servicio de las Administraciones Públicas (Ley 53/1984 y remisión del TREBEP):",
+        options: [
+          "El desempeño de un puesto de trabajo en el sector público es incompatible con el ejercicio de cualquier cargo, profesión o actividad que impida o menoscabe el estricto cumplimiento de sus deberes o comprometa su imparcialidad o independencia",
+          "El empleado público puede ejercer libremente cualquier actividad privada sin autorización ni límite horario mientras no coincida con su jornada ordinaria",
+          "Queda absolutamente prohibida cualquier actividad docente o científica de carácter no habitual",
+          "La compatibilidad se presume concedida si la Administración no resuelve en diez días hábiles"
+        ],
+        answerIndex: 0,
+        hint1: "La compatibilidad es excepcional y está condicionada a que no se comprometa la imparcialidad, independencia ni dedicación del puesto público.",
+        hint2: "Artículos 1 y 11 de la Ley 53/1984, de incompatibilidades del personal al servicio de las Administraciones Públicas.",
+        explanation: "El régimen de incompatibilidades prohíbe cualquier actividad que pueda impedir o menoscabar el estricto cumplimiento de los deberes del empleado público o comprometer su imparcialidad o independencia, exigiendo autorización o reconocimiento previo según la normativa aplicable."
+      },
+      {
+        id: 7,
+        block: "Bloque I · TREBEP",
+        subtitle: "Sala 07 · Régimen Sancionador / Disciplinario",
+        title: "Sanciones disciplinarias aplicables a los funcionarios",
+        type: "mc",
+        context: "En un expediente disciplinario incoado a un funcionario de carrera, el órgano competente debe determinar qué sanción cabe imponer con arreglo al catálogo legal del TREBEP.",
+        prompt: "¿Cuál de las siguientes medidas figura expresamente entre las sanciones disciplinarias del artículo 96 del TREBEP?",
+        options: [
+          "El traslado forzoso, con o sin cambio de localidad de residencia",
+          "La multa coercitiva pecuniaria de hasta 30.000 euros",
+          "La incautación definitiva de bienes particulares del funcionario",
+          "La conversión automática en personal laboral indefinido no fijo"
+        ],
+        answerIndex: 0,
+        hint1: "Recuerda las sanciones previstas para faltas muy graves, graves y leves en el artículo 96 del TREBEP.",
+        hint2: "Artículo 96.1 del TREBEP: separación del servicio, suspensión firme, traslado forzoso, despido disciplinario (laboral) y apercibimiento.",
+        explanation: "El artículo 96.1 del TREBEP enumera como sanciones: separación del servicio de los funcionarios (que solo podrá sancionar la comisión de faltas muy graves), despido disciplinario del personal laboral, suspensión firme, traslado forzoso (con o sin cambio de localidad) y apercibimiento."
+      },
+      {
+        id: 8,
+        block: "Bloque II · Ley 19/2013",
+        subtitle: "Sala 08 · Transparencia y Publicidad Activa",
+        title: "Finalidad y alcance de la publicidad activa",
+        type: "tf",
+        context: "La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno, estructura sus obligaciones en torno a la publicidad activa y el derecho de acceso.",
+        prompt: "Verdadero o falso: La publicidad activa obliga a los sujetos incluidos en el ámbito de aplicación de la Ley 19/2013 a publicar de oficio y de forma periódica y actualizada información relevante para garantizar la transparencia de su actividad.",
+        options: [
+          "Verdadero",
+          "Falso"
+        ],
+        answerIndex: 0,
+        hint1: "Piensa en la diferencia entre esperar a que un ciudadano solicite información y publicarla proactivamente en portales o sedes.",
+        hint2: "Capítulo II del Título I (artículos 5 y siguientes) de la Ley 19/2013, de 9 de diciembre.",
+        explanation: "Verdadero. La publicidad activa (arts. 5 y ss. de la Ley 19/2013) impone la publicación periódica y actualizada de información institucional, organizativa, de planificación, económica, presupuestaria y estadística, de forma clara, estructurada y comprensible."
+      },
+      {
+        id: 9,
+        block: "Bloque II · Ley 19/2013",
+        subtitle: "Sala 09 · Derecho de Acceso a la Información Pública",
+        title: "Plazo general para resolver y notificar el acceso",
+        type: "mc",
+        context: "Un ciudadano presenta una solicitud de acceso a información pública al amparo del artículo 17 de la Ley 19/2013 ante un órgano competente de la Administración.",
+        prompt: "¿Cuál es el plazo máximo general establecido en el artículo 20.1 de la Ley 19/2013 para resolver y notificar al solicitante?",
+        options: [
+          "Un mes desde la recepción de la solicitud por el órgano competente para resolver (ampliable por otro mes en caso de volumen o complejidad, previa notificación)",
+          "Diez días naturales improrrogables desde su registro en cualquier oficina",
+          "Seis meses desde la presentación, entendiéndose estimada por silencio positivo",
+          "Quince días hábiles sin posibilidad de ampliación en ningún caso"
+        ],
+        answerIndex: 0,
+        hint1: "El plazo general se computa en meses y admite prórroga motivada por volumen o complejidad previa notificación al solicitante.",
+        hint2: "Artículo 20.1 de la Ley 19/2013, de 9 de diciembre.",
+        explanation: "Según el artículo 20.1 de la Ley 19/2013, la resolución en la que se conceda o deniegue el acceso deberá notificarse al solicitante y a los terceros afectados que así lo hayan solicitado en el plazo máximo de un mes desde la recepción de la solicitud por el órgano competente, ampliable por otro mes si el volumen o complejidad lo justifican, previa notificación."
+      },
+      {
+        id: 10,
+        block: "Bloque II · Ley 19/2013",
+        subtitle: "Sala 10 · Impugnación y Buen Gobierno",
+        title: "Reclamación ante el Consejo de Transparencia y Buen Gobierno",
+        type: "mc",
+        context: "Frente a una resolución expresa o presunta en materia de acceso a la información pública, el solicitante desea acudir al órgano independiente de control.",
+        prompt: "¿Qué carácter tiene la reclamación ante el Consejo de Transparencia y Buen Gobierno regulada en el artículo 24 de la Ley 19/2013?",
+        options: [
+          "Potestativo y previo a su impugnación en vía contencioso-administrativa",
+          "Obligatorio y excluyente de cualquier recurso judicial posterior",
+          "Exclusivamente reservado a los miembros del Gobierno y altos cargos",
+          "Gratuito pero solo admisible si se interpone en el plazo de cinco días naturales"
+        ],
+        answerIndex: 0,
+        hint1: "Analiza la relación entre la reclamación administrativa especializada del art. 24 y el posterior acceso a la jurisdicción contencioso-administrativa.",
+        hint2: "Artículo 24.1 de la Ley 19/2013 (y Título II sobre Buen Gobierno).",
+        explanation: "Conforme al artículo 24.1 de la Ley 19/2013, frente a toda resolución expresa o presunta en materia de acceso podrá interponerse una reclamación ante el Consejo de Transparencia y Buen Gobierno, con carácter potestativo y previo a su impugnación en vía contencioso-administrativa."
+      },
+      {
+        id: 11,
+        block: "Bloque III · Agenda 2030 y ODS",
+        subtitle: "Sala 11 · Arquitectura de la Agenda 2030",
+        title: "Número de Objetivos de Desarrollo Sostenible (ODS)",
+        type: "code",
+        context: "Aprobada por la Asamblea General de las Naciones Unidas en septiembre de 2015, la Agenda 2030 para el Desarrollo Sostenible establece un plan de acción universal a favor de las personas, el planeta y la prosperidad.",
+        prompt: "¿Cuántos Objetivos de Desarrollo Sostenible (ODS) integran la Agenda 2030? Escribe el número (por ejemplo: 17).",
+        acceptedAnswers: ["17", "diecisiete"],
+        hint1: "Es una cifra de dos dígitos ampliamente conocida en las políticas públicas y en la planificación estratégica de las Administraciones.",
+        hint2: "La Agenda 2030 comprende 17 Objetivos de Desarrollo Sostenible y 169 metas.",
+        explanation: "La Agenda 2030 para el Desarrollo Sostenible está integrada por 17 Objetivos de Desarrollo Sostenible (ODS) y 169 metas de carácter integrado e indivisible que conjugan las dimensiones económica, social y ambiental."
+      },
+      {
+        id: 12,
+        block: "Bloque III · Agenda 2030 y ODS",
+        subtitle: "Sala 12 · Instituciones Sólidas y Gobernanza Pública",
+        title: "El ODS 16 y la eficacia, transparencia y rendición de cuentas",
+        type: "mc",
+        context: "En el diseño de políticas públicas alineadas con la Agenda 2030, una Administración busca reforzar el Estado de Derecho, combatir la corrupción y mejorar la calidad institucional.",
+        prompt: "¿Cuál de los Objetivos de Desarrollo Sostenible promueve específicamente sociedades pacíficas e inclusivas, el acceso a la justicia y la creación de instituciones eficaces, responsables e inclusivas que rindan cuentas?",
+        options: [
+          "El ODS 16 (Paz, justicia e instituciones sólidas)",
+          "El ODS 2 (Hambre cero y agricultura sostenible)",
+          "El ODS 7 (Energía asequible y no contaminante)",
+          "El ODS 14 (Vida submarina)"
+        ],
+        answerIndex: 0,
+        hint1: "Busca el objetivo de gobernanza, justicia, lucha contra la corrupción y rendición de cuentas de las instituciones.",
+        hint2: "Objetivo de Desarrollo Sostenible número 16 de la Agenda 2030.",
+        explanation: "El ODS 16 tiene como propósito promover sociedades pacíficas e inclusivas para el desarrollo sostenible, facilitar el acceso a la justicia para todos y construir a todos los niveles instituciones eficaces, responsables e inclusivas que rindan cuentas, conectando directamente con los principios de transparencia y buen gobierno."
+      }
+    ];
+
+    // ================= ESTADO DEL ESCAPE ROOM =================
+    const state = {
+      currentIndex: 0,
+      solved: new Array(ROOMS.length).fill(false),
+      selectedOption: null,
+      score: 0,
+      errors: 0,
+      hintsUsed: 0,
+      hint1Shown: false,
+      hint2Shown: false,
+      secondsElapsed: 0,
+      timerInterval: null,
+      finished: false
+    };
+
+    // ================= REFERENCIAS DOM =================
+    const dom = {
+      hudRoom: document.getElementById("hud-room"),
+      hudScore: document.getElementById("hud-score"),
+      hudTimer: document.getElementById("hud-timer"),
+      progressBar: document.getElementById("progress-bar"),
+      blockTag: document.getElementById("block-tag"),
+      roomMap: document.getElementById("room-map"),
+      unlockedCount: document.getElementById("unlocked-count"),
+      roomSubtitle: document.getElementById("room-subtitle"),
+      roomTitle: document.getElementById("room-title"),
+      roomStatusPill: document.getElementById("room-status-pill"),
+      questionContext: document.getElementById("question-context"),
+      questionPrompt: document.getElementById("question-prompt"),
+      interactionArea: document.getElementById("interaction-area"),
+      btnHint1: document.getElementById("btn-hint-1"),
+      btnHint2: document.getElementById("btn-hint-2"),
+      btnSubmit: document.getElementById("btn-submit"),
+      hintsContainer: document.getElementById("hints-container"),
+      hint1Box: document.getElementById("hint-1-box"),
+      hint1Text: document.getElementById("hint-1-text"),
+      hint2Box: document.getElementById("hint-2-box"),
+      hint2Text: document.getElementById("hint-2-text"),
+      validationAlert: document.getElementById("validation-alert"),
+      validationMessage: document.getElementById("validation-message"),
+      feedbackPanel: document.getElementById("feedback-panel"),
+      feedbackHeading: document.getElementById("feedback-heading"),
+      feedbackPoints: document.getElementById("feedback-points"),
+      feedbackText: document.getElementById("feedback-text"),
+      btnNextRoom: document.getElementById("btn-next-room"),
+      mainSection: document.querySelector("main"),
+      completionScreen: document.getElementById("completion-screen"),
+      summaryScore: document.getElementById("summary-score"),
+      summaryTime: document.getElementById("summary-time"),
+      summaryErrors: document.getElementById("summary-errors"),
+      summaryHints: document.getElementById("summary-hints"),
+      summaryEvaluation: document.getElementById("summary-evaluation"),
+      btnRestart: document.getElementById("btn-restart"),
+      btnOpenNotes: document.getElementById("btn-open-notes"),
+      btnCloseNotes: document.getElementById("btn-close-notes"),
+      notesBackdrop: document.getElementById("notes-backdrop")
+    };
+
+    // ================= CRONÓMETRO =================
+    function formatTime(totalSeconds) {
+      const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const secs = String(totalSeconds % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (!state.finished) {
+          state.secondsElapsed += 1;
+          dom.hudTimer.textContent = formatTime(state.secondsElapsed);
+        }
+      }, 1000);
+    }
+
+    // ================= RENDERIZADO DE MAPA Y SALA =================
+    function renderRoomMap() {
+      dom.roomMap.innerHTML = "";
+      let solvedCount = 0;
+
+      ROOMS.forEach((room, idx) => {
+        const isSolved = state.solved[idx];
+        const isCurrent = idx === state.currentIndex;
+        if (isSolved) solvedCount += 1;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = String(room.id).padStart(2, "0");
+        btn.title = `Sala ${room.id}: ${room.title}`;
+
+        let cls = "h-9 rounded-lg text-xs font-bold transition flex items-center justify-center border ";
+        if (isCurrent) {
+          cls += "bg-slate-900 text-white border-slate-900 ring-2 ring-amber-400 cursor-pointer";
+        } else if (isSolved) {
+          cls += "bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200 cursor-pointer";
+        } else if (idx < state.currentIndex) {
+          cls += "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100 cursor-pointer";
+        } else {
+          cls += "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed";
+        }
+
+        btn.className = cls;
+        btn.disabled = !(isSolved || isCurrent || idx < state.currentIndex);
+        btn.addEventListener("click", () => {
+          loadRoom(idx);
+        });
+
+        dom.roomMap.appendChild(btn);
+      });
+
+      dom.unlockedCount.textContent = `${solvedCount} / ${ROOMS.length} resueltas`;
+    }
+
+    function loadRoom(index) {
+      state.currentIndex = index;
+      state.selectedOption = null;
+      state.hint1Shown = false;
+      state.hint2Shown = false;
+
+      const room = ROOMS[index];
+      const alreadySolved = state.solved[index];
+
+      // Cabecera y progreso
+      dom.hudRoom.textContent = `${index + 1} / ${ROOMS.length}`;
+      dom.hudScore.textContent = state.score;
+      const pct = ((index + (alreadySolved ? 1 : 0)) / ROOMS.length) * 100;
+      dom.progressBar.style.width = `${Math.max(8.33, pct)}%`;
+
+      // Contenido de la sala
+      dom.blockTag.textContent = room.block;
+      dom.roomSubtitle.textContent = room.subtitle;
+      dom.roomTitle.textContent = room.title;
+      dom.questionContext.textContent = room.context;
+      dom.questionPrompt.textContent = room.prompt;
+
+      // Estado de cerradura
+      if (alreadySolved) {
+        dom.roomStatusPill.textContent = "🔓 Sala desbloqueada";
+        dom.roomStatusPill.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+      } else {
+        dom.roomStatusPill.textContent = "🔒 Cerradura activa";
+        dom.roomStatusPill.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300/70";
+      }
+
+      // Resetear pistas, alertas y feedback
+      dom.hintsContainer.classList.add("hidden");
+      dom.hint1Box.classList.add("hidden");
+      dom.hint2Box.classList.add("hidden");
+      dom.hint1Text.textContent = room.hint1;
+      dom.hint2Text.textContent = room.hint2;
+      dom.validationAlert.classList.add("hidden");
+
+      if (alreadySolved) {
+        dom.feedbackPanel.classList.remove("hidden");
+        dom.feedbackHeading.textContent = "Sala ya resuelta";
+        dom.feedbackPoints.textContent = "Completada";
+        dom.feedbackText.textContent = room.explanation;
+        dom.btnSubmit.disabled = true;
+      } else {
+        dom.feedbackPanel.classList.add("hidden");
+        dom.btnSubmit.disabled = false;
+      }
+
+      renderInteraction(room, alreadySolved);
+      renderRoomMap();
+    }
+
+    function renderInteraction(room, alreadySolved) {
+      dom.interactionArea.innerHTML = "";
+
+      if (room.type === "mc" || room.type === "tf") {
+        room.options.forEach((optText, idx) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.disabled = alreadySolved;
+
+          const isCorrectOption = alreadySolved && idx === room.answerIndex;
+          let cls = "w-full text-left p-3.5 rounded-xl border text-sm transition flex items-start gap-3 ";
+          if (isCorrectOption) {
+            cls += "bg-emerald-50 border-emerald-400 text-emerald-950 font-medium";
+          } else {
+            cls += "bg-white hover:bg-slate-50 border-slate-200 text-slate-800 cursor-pointer";
+          }
+
+          card.className = cls;
+
+          const badge = document.createElement("span");
+          badge.className = "w-6 h-6 rounded-full border border-slate-300 bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+          badge.textContent = room.type === "tf" ? (idx === 0 ? "V" : "F") : String.fromCharCode(65 + idx);
+
+          const label = document.createElement("span");
+          label.className = "leading-relaxed";
+          label.textContent = optText;
+
+          card.appendChild(badge);
+          card.appendChild(label);
+
+          if (!alreadySolved) {
+            card.addEventListener("click", () => {
+              state.selectedOption = idx;
+              dom.validationAlert.classList.add("hidden");
+              Array.from(dom.interactionArea.children).forEach((child, cIdx) => {
+                const b = child.querySelector("span:first-child");
+                if (cIdx === idx) {
+                  child.className = "w-full text-left p-3.5 rounded-xl border border-slate-900 bg-slate-900 text-white text-sm transition flex items-start gap-3 cursor-pointer shadow-sm";
+                  b.className = "w-6 h-6 rounded-full border border-amber-400 bg-amber-400 text-slate-950 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                } else {
+                  child.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm transition flex items-start gap-3 cursor-pointer";
+                  b.className = "w-6 h-6 rounded-full border border-slate-300 bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5";
+                }
+              });
+            });
+          }
+
+          dom.interactionArea.appendChild(card);
+        });
+      } else if (room.type === "code") {
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-2";
+
+        const input = document.createElement("input");
+        input.id = "short-answer-input";
+        input.type = "text";
+        input.disabled = alreadySolved;
+        input.placeholder = "Escribe aquí tu respuesta numérica o conceptual...";
+        input.className = "w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 text-sm text-slate-900";
+        if (alreadySolved) {
+          input.value = room.acceptedAnswers[0];
+        } else {
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleVerify();
+            }
+          });
+        }
+
+        wrapper.appendChild(input);
+        dom.interactionArea.appendChild(wrapper);
+      }
+    }
+
+    // ================= PISTAS Y VALIDACIÓN =================
+    function showHint1() {
+      dom.hintsContainer.classList.remove("hidden");
+      dom.hint1Box.classList.remove("hidden");
+      if (!state.hint1Shown) {
+        state.hint1Shown = true;
+        state.hintsUsed += 1;
+      }
+    }
+
+    function showHint2() {
+      showHint1();
+      dom.hint2Box.classList.remove("hidden");
+      if (!state.hint2Shown) {
+        state.hint2Shown = true;
+        state.hintsUsed += 1;
+      }
+    }
+
+    function handleVerify() {
+      const room = ROOMS[state.currentIndex];
+      if (state.solved[state.currentIndex]) return;
+
+      let isCorrect = false;
+
+      if (room.type === "mc" || room.type === "tf") {
+        if (state.selectedOption === null) {
+          dom.validationMessage.textContent = "Selecciona una opción antes de verificar tu respuesta.";
+          dom.validationAlert.classList.remove("hidden");
+          return;
+        }
+        isCorrect = state.selectedOption === room.answerIndex;
+      } else if (room.type === "code") {
+        const inputEl = document.getElementById("short-answer-input");
+        const raw = (inputEl ? inputEl.value : "").trim().toLowerCase();
+        if (!raw) {
+          dom.validationMessage.textContent = "Introduce una respuesta antes de pulsar Verificar.";
+          dom.validationAlert.classList.remove("hidden");
+          return;
+        }
+        const normalized = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        isCorrect = room.acceptedAnswers.some((ans) => {
+          const normAns = ans.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          return normalized === normAns;
+        });
+      }
+
+      if (isCorrect) {
+        dom.validationAlert.classList.add("hidden");
+        state.solved[state.currentIndex] = true;
+
+        let pts = 100;
+        if (state.hint1Shown) pts -= 15;
+        if (state.hint2Shown) pts -= 20;
+        pts = Math.max(50, pts);
+        state.score += pts;
+
+        dom.hudScore.textContent = state.score;
+        dom.roomStatusPill.textContent = "🔓 Sala desbloqueada";
+        dom.roomStatusPill.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+        dom.feedbackHeading.textContent = "Sala desbloqueada · Fundamento jurídico correcto";
+        dom.feedbackPoints.textContent = `+${pts} pts`;
+        dom.feedbackText.textContent = room.explanation;
+        dom.feedbackPanel.classList.remove("hidden");
+        dom.btnSubmit.disabled = true;
+
+        if (state.currentIndex === ROOMS.length - 1) {
+          dom.btnNextRoom.textContent = "Ver resultado final del Escape Room →";
+        } else {
+          dom.btnNextRoom.textContent = "Pasar a la siguiente sala →";
+        }
+
+        const pct = ((state.currentIndex + 1) / ROOMS.length) * 100;
+        dom.progressBar.style.width = `${pct}%`;
+        renderRoomMap();
+      } else {
+        state.errors += 1;
+        dom.validationMessage.textContent = "Respuesta incorrecta. Revisa el supuesto o solicita una pista para orientar el análisis normativo.";
+        dom.validationAlert.classList.remove("hidden");
+      }
+    }
+
+    function goToNextRoom() {
+      if (state.currentIndex < ROOMS.length - 1) {
+        loadRoom(state.currentIndex + 1);
+      } else {
+        finishEscapeRoom();
+      }
+    }
+
+    function finishEscapeRoom() {
+      state.finished = true;
+      clearInterval(state.timerInterval);
+
+      dom.mainSection.classList.add("hidden");
+      dom.completionScreen.classList.remove("hidden");
+
+      dom.summaryScore.textContent = state.score;
+      dom.summaryTime.textContent = formatTime(state.secondsElapsed);
+      dom.summaryErrors.textContent = state.errors;
+      dom.summaryHints.textContent = state.hintsUsed;
+
+      if (state.score >= 1050 && state.errors <= 2) {
+        dom.summaryEvaluation.textContent = "Dominio sobresaliente del Epígrafe 04: solidez en el TREBEP, la Ley 19/2013 y la Agenda 2030.";
+      } else if (state.score >= 800) {
+        dom.summaryEvaluation.textContent = "Buen nivel de preparación: has resuelto todas las salas y consolidado los preceptos esenciales del temario.";
+      } else {
+        dom.summaryEvaluation.textContent = "Escape completado: repasa la Guía Normativa y vuelve a intentarlo para mejorar puntuación y precisión.";
+      }
+    }
+
+    function restartEscapeRoom() {
+      state.currentIndex = 0;
+      state.solved = new Array(ROOMS.length).fill(false);
+      state.selectedOption = null;
+      state.score = 0;
+      state.errors = 0;
+      state.hintsUsed = 0;
+      state.hint1Shown = false;
+      state.hint2Shown = false;
+      state.secondsElapsed = 0;
+      state.finished = false;
+
+      dom.hudTimer.textContent = "00:00";
+      dom.completionScreen.classList.add("hidden");
+      dom.mainSection.classList.remove("hidden");
+
+      loadRoom(0);
+      startTimer();
+    }
+
+    // ================= CAJÓN DE GUÍA NORMATIVA =================
+    function openNotes() {
+      dom.notesBackdrop.classList.remove("hidden");
+    }
+    function closeNotes() {
+      dom.notesBackdrop.classList.add("hidden");
+    }
+
+    // ================= INICIALIZACIÓN =================
+    dom.btnHint1.addEventListener("click", showHint1);
+    dom.btnHint2.addEventListener("click", showHint2);
+    dom.btnSubmit.addEventListener("click", handleVerify);
+    dom.btnNextRoom.addEventListener("click", goToNextRoom);
+    dom.btnRestart.addEventListener("click", restartEscapeRoom);
+    dom.btnOpenNotes.addEventListener("click", openNotes);
+    dom.btnCloseNotes.addEventListener("click", closeNotes);
+    dom.notesBackdrop.addEventListener("click", (e) => {
+      if (e.target === dom.notesBackdrop) closeNotes();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadRoom(0);
+      startTimer();
+    });
+  </script>
+</body>
+</html>

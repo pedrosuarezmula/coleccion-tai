@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colección TAI · Gamificación de oposiciones</title>
+<meta name="description" content="Aventuras, escape rooms y herramientas de estudio para las oposiciones TAI y GSI de la AGE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --leather:#1c140d; --leather2:#2a1d12;
+    --parch:#efe2c4; --parch-dark:#d9c49a;
+    --ink:#2b1d10; --ink-soft:#5b4630;
+    --gold:#c9a24a; --gold-light:#e8cd86;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--parch);
+    font-family:"EB Garamond", Georgia, serif; font-size:18px; line-height:1.5;
+    background:
+      radial-gradient(ellipse at top, #3a2817 0%, transparent 60%),
+      radial-gradient(ellipse at bottom, #2b1c0f 0%, transparent 70%),
+      var(--leather);
+    min-height:100vh;
+  }
+  a{color:inherit}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+
+  /* Cabecera */
+  header{padding:64px 0 36px; text-align:center}
+  .kicker{font-family:Cinzel,serif; letter-spacing:.3em; font-size:.8rem; color:var(--gold); text-transform:uppercase}
+  h1{
+    font-family:Cinzel,serif; font-weight:800; margin:.3em 0 .2em;
+    font-size:clamp(2.2rem, 6vw, 4rem); line-height:1.05;
+    background:linear-gradient(180deg,var(--gold-light),var(--gold) 60%,#8c6a24);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 2px 0 rgba(0,0,0,.25);
+  }
+  .lead{max-width:640px; margin:0 auto; color:#d8c9a8; font-size:1.15rem}
+  nav.jump{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px}
+  nav.jump a{
+    text-decoration:none; font-family:Cinzel,serif; font-size:.85rem; letter-spacing:.08em;
+    padding:8px 16px; border:1px solid rgba(201,162,74,.5); border-radius:999px; color:var(--gold-light);
+    transition:background .2s, color .2s;
+  }
+  nav.jump a:hover{background:var(--gold); color:var(--leather)}
+
+  /* Secciones */
+  section{padding:36px 0}
+  .sec-head{display:flex; align-items:center; gap:16px; margin-bottom:22px}
+  .sec-head h2{font-family:Cinzel,serif; font-weight:600; color:var(--gold-light); margin:0; font-size:1.6rem; white-space:nowrap}
+  .sec-head::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,rgba(201,162,74,.6),transparent)}
+  .sec-note{color:#bfae8b; margin:-10px 0 22px; font-style:italic}
+
+  /* Sagas */
+  .sagas{display:grid; grid-template-columns:repeat(2,1fr); gap:28px}
+  @media (max-width:760px){ .sagas{grid-template-columns:1fr} }
+  .saga{
+    display:flex; flex-direction:column; text-decoration:none; color:var(--ink);
+    background:var(--parch); border-radius:var(--radius); overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.08);
+    transition:transform .25s, box-shadow .25s;
+  }
+  .saga:hover,.saga:focus-visible{transform:translateY(-4px); box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 2px var(--gold)}
+  .saga img{width:100%; aspect-ratio:3/2; object-fit:cover; display:block; border-bottom:3px solid var(--gold)}
+  .saga .body{padding:16px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1;
+    background:linear-gradient(180deg,var(--parch),var(--parch-dark))}
+  .saga h3{font-family:Cinzel,serif; margin:0; font-size:1.25rem; line-height:1.2}
+  .badges{display:flex; gap:8px; flex-wrap:wrap}
+  .badge{font-size:.78rem; padding:2px 10px; border-radius:999px; background:var(--ink); color:var(--gold-light); font-family:Cinzel,serif; letter-spacing:.04em}
+  .badge.alt{background:transparent; color:var(--ink-soft); border:1px solid var(--ink-soft)}
+  .saga p{margin:4px 0 0; color:var(--ink-soft); font-size:1rem}
+  .go{margin-top:auto; padding-top:10px; font-family:Cinzel,serif; font-weight:600; font-size:.9rem; color:#7a5a1c}
+
+  /* Listas */
+  .list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px}
+  .item{
+    display:flex; gap:14px; align-items:flex-start; text-decoration:none;
+    padding:18px 20px; border-radius:var(--radius);
+    background:rgba(239,226,196,.06); border:1px solid rgba(201,162,74,.28);
+    transition:background .2s, border-color .2s, transform .2s;
+  }
+  .item:hover,.item:focus-visible{background:rgba(239,226,196,.12); border-color:var(--gold); transform:translateY(-2px)}
+  .icon{flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:1.35rem;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, #7a5a1c)}
+  .item h3{margin:0 0 2px; font-family:Cinzel,serif; font-size:1.05rem; color:var(--gold-light); line-height:1.25}
+  .item p{margin:0; color:#cdbd9b; font-size:.98rem}
+
+  /* Póster */
+  .poster{display:grid; grid-template-columns:minmax(200px,280px) 1fr; gap:28px; align-items:center}
+  .poster a.img{display:block; border-radius:var(--radius); overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.5); border:2px solid var(--gold)}
+  .poster img{width:100%; display:block}
+  .poster h3{font-family:Cinzel,serif; color:var(--gold-light); margin:0 0 8px; font-size:1.4rem}
+  .poster p{color:#d8c9a8; margin:0 0 14px}
+  .btn{display:inline-block; text-decoration:none; font-family:Cinzel,serif; font-weight:600; font-size:.9rem;
+    padding:10px 18px; border-radius:6px; background:var(--gold); color:var(--leather)}
+  .btn:hover{background:var(--gold-light)}
+
+  footer{padding:40px 0 56px; text-align:center; color:#8f7f60; font-size:.9rem}
+  @media (max-width:640px){ .poster{grid-template-columns:1fr} .poster a.img{max-width:260px; margin:0 auto} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important; scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="kicker">Oposiciones AGE · TAI &amp; GSI</div>
+  <h1>Colección TAI</h1>
+  <p class="lead">Cuatro sagas legendarias, escape rooms y herramientas para llevar el estudio al día. Elige tu aventura.</p>
+  <nav class="jump" aria-label="Secciones">
+    <a href="#sagas">Sagas</a>
+    <a href="#retos">Más retos</a>
+    <a href="#herramientas">Herramientas</a>
+    <a href="#pack">Pack de inicio</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section id="sagas">
+    <div class="sec-head"><h2>Las cuatro sagas</h2></div>
+    <p class="sec-note">Son aventuras grandes (40–96 MB): la primera vez pueden tardar un poco en cargar.</p>
+    <div class="sagas">
+      <a class="saga" href="TAI_Aventura_PIRATA__nivel%203_Grumete.html">
+        <img src="assets/pirata.jpg" alt="Portada de TAI Aventura Pirata" loading="lazy">
+        <div class="body">
+          <h3>TAI Aventura Pirata</h3>
+          <div class="badges"><span class="badge">Nivel 3 · Grumete</span><span class="badge alt">≈ 83 MB</span></div>
+          <p>Del Norte INAP al Kraken de las profundidades: el temario TAI a bordo de un barco pirata.</p>
+          <span class="go">Zarpar →</span>
+        </div>
+      </a>
+      <a class="saga" href="GSI_Aventura_VIKINGA.html">
+        <img src="assets/vikinga.jpg" alt="Portada de GSI Aventura Vikinga" loading="lazy">
+        <div class="body">
+          <h3>GSI Aventura Vikinga</h3>
+          <div class="badges"><span class="badge">Saga nórdica</span><span class="badge alt">≈ 96 MB</span></div>
+          <p>Odín, valquirias y drakkars para preparar el cuerpo GSI.</p>
+          <span class="go">Rumbo al Valhalla →</span>
+        </div>
+      </a>
+      <a class="saga" href="TAI_NECRONOMICON__nivel%202_Pirata.html">
+        <img src="assets/necronomicon.jpg" alt="Portada de TAI Necronomicon" loading="lazy">
+        <div class="body">
+          <h3>TAI Necronomicon</h3>
+          <div class="badges"><span class="badge">Nivel 2 · Pirata</span><span class="badge alt">≈ 63 MB</span></div>
+          <p>Estudios ocultos, mitos de Cthulhu y la biblioteca de Miskatonic.</p>
+          <span class="go">Abrir el libro →</span>
+        </div>
+      </a>
+      <a class="saga" href="TAI_WARHAMMER_La%20Era%20Oscura%20de%20la%20Tecnologia__nivel%203_ULTRAKILL.html">
+        <img src="assets/warhammer.jpg" alt="Portada de TAI Warhammer" loading="lazy">
+        <div class="body">
+          <h3>TAI Warhammer</h3>
+          <div class="badges"><span class="badge">Nivel 3 · ULTRAKILL</span><span class="badge alt">≈ 40 MB</span></div>
+          <p>La Era Oscura de la Tecnología, a través del Imperium.</p>
+          <span class="go">Entrar en batalla →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="retos">
+    <div class="sec-head"><h2>Más retos</h2></div>
+    <div class="list">
+      <a class="item" href="MORE/Grimorio_Pirata_TAI.html">
+        <span class="icon" aria-hidden="true">📜</span>
+        <div><h3>Grimorio Pirata TAI</h3><p>El libro de consulta de la saga pirata.</p></div>
+      </a>
+      <a class="item" href="MORE/escape_room_tai_age_simulador_de_firewalls.html">
+        <span class="icon" aria-hidden="true">🛡️</span>
+        <div><h3>Escape Room · Firewalls</h3><p>Entrenamiento avanzado de cortafuegos para TAI-AGE.</p></div>
+      </a>
+      <a class="item" href="MORE/escape_room_jur_dico_age_ep_grafe_04.html">
+        <span class="icon" aria-hidden="true">⚖️</span>
+        <div><h3>Escape Room Jurídico · Epígrafe 04</h3><p>TREBEP, Ley 19/2013 y Agenda 2030.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="herramientas">
+    <div class="sec-head"><h2>Herramientas de estudio</h2></div>
+    <div class="list">
+      <a class="item" href="0_Seguimiento%20de%20clases%20TAI%20v2.html">
+        <span class="icon" aria-hidden="true">🧭</span>
+        <div><h3>Seguimiento de clases TAI</h3><p>La travesía del capitán Juanito: marca lo visto, lo sabido y lo que toca repasar.</p></div>
+      </a>
+      <a class="item" href="Plan%20TAI.html">
+        <span class="icon" aria-hidden="true">🗓️</span>
+        <div><h3>Plan TAI</h3><p>Calendario del plan intensivo, bloques del temario y cuenta atrás al examen.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="pack">
+    <div class="sec-head"><h2>Pack de inicio</h2></div>
+    <div class="poster">
+      <a class="img" href="Z_PACK%20DE%20INICIO_DEFCON1.jpg"><img src="assets/defcon.jpg" alt="Póster Pack de inicio DEFCON 1" loading="lazy"></a>
+      <div>
+        <h3>DEFCON 1 · Súper ultra avanzado</h3>
+        <p>El póster con las cuatro sagas de la colección TAI en un solo vistazo.</p>
+        <a class="btn" href="Z_PACK%20DE%20INICIO_DEFCON1.jpg">Ver a tamaño completo</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">Colección TAI · Gamificación para las oposiciones de la AGE</footer>
+</body>
+</html>

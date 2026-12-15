@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room TAI-AGE | Entrenamiento Avanzado de Firewalls</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#070b14',
+              panel: '#0d1424',
+              border: '#1e293b',
+              emerald: '#10b981',
+              cyan: '#06b6d4',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base y scrollbar personalizada */
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Efecto sutil de rejilla de sala de servidores */
+    .bg-grid-pattern {
+      background-image: 
+        linear-gradient(to right, rgba(6, 182, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Scrollbar consola */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090e1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Cursor parpadeante en terminal */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s infinite;
+    }
+
+    /* Animaciones de balanceo de vuelo para la brujita y el pollito */
+    @keyframes broomBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    @keyframes chickBounce {
+      0%, 100% { transform: translateY(0px) rotate(4deg); }
+      25% { transform: translateY(-9px) rotate(-6deg); }
+      50% { transform: translateY(0px) rotate(4deg); }
+      75% { transform: translateY(-6px) rotate(-3deg); }
+    }
+    @keyframes wingFlap {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-28deg); }
+    }
+    @keyframes broomSparkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .witch-bob {
+      animation: broomBob 1.3s ease-in-out infinite;
+    }
+    .chick-bounce {
+      animation: chickBounce 0.65s ease-in-out infinite;
+    }
+    .chick-wing {
+      transform-origin: 48px 46px;
+      animation: wingFlap 0.25s ease-in-out infinite;
+    }
+    .sparkle {
+      animation: broomSparkle 1.1s ease-in-out infinite;
+    }
+
+    /* Capa del meme: absolutamente no bloquea clics ni selección */
+    #meme-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .meme-actor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- CAPA FLOTANTE DEL MEME ANIMADO (BRUJITA GORRA 3 + POLLITO CAMISETA 5) -->
+  <div id="meme-overlay" aria-hidden="true">
+    <!-- Personaje 1: Brujita con escoba y gorrita con el número 3 -->
+    <div id="witch-actor" class="meme-actor w-28 h-24 sm:w-32 sm:h-28">
+      <div class="witch-bob w-full h-full">
+        <svg viewBox="0 0 160 130" class="w-full h-full overflow-visible">
+          <!-- Estrellas mágicas tras la escoba -->
+          <circle class="sparkle" cx="14" cy="86" r="2.5" fill="#38bdf8" />
+          <circle class="sparkle" style="animation-delay: 0.4s" cx="6" cy="76" r="2" fill="#facc15" />
+          <polygon class="sparkle" style="animation-delay: 0.7s" points="20,72 22,76 26,76 23,79 24,83 20,80 16,83 17,79 14,76 18,76" fill="#a855f7" />
+
+          <!-- Escoba voladora (palo y cerdas hacia la izquierda, punta hacia la derecha) -->
+          <line x1="26" y1="92" x2="146" y2="82" stroke="#92400e" stroke-width="5.5" stroke-linecap="round" />
+          <line x1="28" y1="90.5" x2="144" y2="80.8" stroke="#b45309" stroke-width="2" stroke-linecap="round" />
+          <!-- Cerdas de la escoba -->
+          <path d="M32 91 L8 78 L12 87 L4 93 L13 98 L9 106 L33 93 Z" fill="#eab308" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round" />
+          <line x1="30" y1="92" x2="11" y2="86" stroke="#ca8a04" stroke-width="1.2" />
+          <line x1="30" y1="92" x2="9" y2="94" stroke="#ca8a04" stroke-width="1.2" />
+          <line x1="30" y1="92" x2="13" y2="101" stroke="#ca8a04" stroke-width="1.2" />
+          <!-- Atadura escoba -->
+          <rect x="30" y="87" width="5" height="9" rx="1.5" transform="rotate(-5 30 87)" fill="#dc2626" />
+
+          <!-- Capa / Vestido de la brujita -->
+          <path d="M68 58 Q50 74 44 88 L88 86 Q85 68 78 58 Z" fill="#4c1d95" stroke="#2e1065" stroke-width="1.8" />
+          <!-- Piernas y botitas -->
+          <path d="M78 82 L88 96 L96 95" fill="none" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M93 95 Q99 95 101 91" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Melena pelirroja / castaña al viento -->
+          <path d="M66 36 C52 40, 44 54, 48 68 C54 63, 58 66, 62 60 C64 52, 68 46, 72 42 Z" fill="#ea580c" stroke="#9a3412" stroke-width="1.5" />
+
+          <!-- Cabeza simpática -->
+          <circle cx="80" cy="44" r="14" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
+          <!-- Mejilla sonrosada -->
+          <ellipse cx="83" cy="48" rx="3" ry="1.8" fill="#fb7185" opacity="0.75" />
+          <!-- Ojo expresivo mirando al frente -->
+          <circle cx="86" cy="42" r="2.3" fill="#0f172a" />
+          <circle cx="86.8" cy="41.2" r="0.8" fill="#ffffff" />
+          <!-- Sonrisa pícara -->
+          <path d="M84 50 Q88 53 91 49" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" />
+
+          <!-- Bracito sujetando la escoba -->
+          <path d="M74 62 L92 82" fill="none" stroke="#fde68a" stroke-width="4.5" stroke-linecap="round" />
+          <circle cx="93" cy="83" r="3" fill="#fde68a" />
+
+          <!-- GORRITA CON EL NÚMERO 3 BIEN VISIBLE -->
+          <g transform="translate(0, -1)">
+            <!-- Copa de la gorra -->
+            <path d="M65 36 C65 22, 91 21, 93 35 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.8" />
+            <!-- Panel frontal blanco para destacar el número 3 -->
+            <path d="M74 35 C74 24, 89 24, 91 35 Z" fill="#ffffff" />
+            <!-- Visera de la gorra hacia adelante (derecha) -->
+            <path d="M84 35 Q102 33 107 38 Q96 40 83 37 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1.5" />
+            <!-- Número 3 en la gorrita -->
+            <text x="82.5" y="33.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="11.5" fill="#dc2626">3</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Personaje 2: Pollito pequeñito de color amarillo con camiseta con el número 5 -->
+    <div id="chick-actor" class="meme-actor w-16 h-16 sm:w-20 sm:h-20">
+      <div class="chick-bounce w-full h-full">
+        <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+          <!-- Líneas de velocidad detrás del pollito -->
+          <line x1="4" y1="45" x2="16" y2="45" stroke="#facc15" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+          <line x1="2" y1="56" x2="14" y2="56" stroke="#facc15" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+
+          <!-- Patitas corriendo rápido -->
+          <path d="M44 74 L36 86 L30 85" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M56 74 L65 84 L71 81" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Cuerpo redondo amarillo -->
+          <ellipse cx="50" cy="56" rx="22" ry="20" fill="#facc15" stroke="#ca8a04" stroke-width="1.8" />
+
+          <!-- Camiseta deportiva azul/roja con el número 5 -->
+          <path d="M31 48 Q50 52 69 48 Q72 62 66 71 Q50 75 34 71 Q28 62 31 48 Z" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5" />
+          <!-- Cuello de la camiseta -->
+          <path d="M40 48 Q50 53 60 48" fill="none" stroke="#93c5fd" stroke-width="2" />
+          <!-- Número 5 grande y nítido en la camiseta -->
+          <text x="51" y="67.5" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="16.5" fill="#ffffff" stroke="#1e3a8a" stroke-width="0.6">5</text>
+
+          <!-- Cabeza del pollito -->
+          <circle cx="54" cy="32" r="16" fill="#fde047" stroke="#ca8a04" stroke-width="1.8" />
+          <!-- Plumitas en la coronilla -->
+          <path d="M50 16 Q47 9 52 12 Q55 7 57 15" fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- Ojo decidido persiguiendo -->
+          <circle cx="61" cy="29" r="2.6" fill="#0f172a" />
+          <circle cx="61.8" cy="28" r="0.9" fill="#ffffff" />
+          <!-- Ceja de esfuerzo/determinación -->
+          <line x1="57" y1="24" x2="64" y2="26" stroke="#854d0e" stroke-width="1.8" stroke-linecap="round" />
+
+          <!-- Piquito naranja abierto piando -->
+          <polygon points="69,31 79,34 69,37" fill="#f97316" stroke="#c2410c" stroke-width="1.2" stroke-linejoin="round" />
+          <polygon points="69,36 76,38 69,39" fill="#ea580c" />
+
+          <!-- Alita amarilla aleteando sobre la camiseta -->
+          <ellipse class="chick-wing" cx="44" cy="55" rx="8" ry="5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABECERA INSTITUCIONAL / ESTADO DEL SISTEMA -->
+  <header class="border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identidad -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center shadow-inner">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">
+              OPOSICIÓN TAI · AGE <span class="text-cyan-400 font-mono text-xs px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-800/60 ml-1">BLOQUE IV · SEGURIDAD</span>
+            </h1>
+          </div>
+          <p class="text-xs text-slate-400">Escape Room Técnico: Administración de Cortafuegos Linux (UFW · Firewalld · iptables · nftables)</p>
+        </div>
+      </div>
+
+      <!-- Indicadores de telemetría de sesión -->
+      <div class="flex items-center gap-2 sm:gap-4 text-xs font-mono">
+        <div class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400">RETO:</span>
+          <span id="hud-level" class="text-white font-bold">01 / 20</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-2">
+          <span class="text-slate-400">PUNTOS:</span>
+          <span id="hud-score" class="text-amber-400 font-bold">0</span>
+        </div>
+        <button id="toggle-meme-btn" type="button" title="Mostrar u ocultar animación divertida" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition flex items-center gap-1.5 cursor-pointer">
+          <span>🧙‍♀️🐣</span>
+          <span class="hidden md:inline" id="meme-btn-label">Ocultar Meme</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso global -->
+    <div class="w-full h-1.5 bg-slate-900">
+      <div id="global-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-amber-400 transition-all duration-500" style="width: 5%"></div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- COLUMNA IZQUIERDA (5 cols): ENUNCIADO DEL INCIDENTE, NIVEL DE SEGURIDAD Y SISTEMA DE PISTAS -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+      <!-- Tarjeta de Nivel y Sector -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="stage-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+            FASE I · PERÍMETRO BÁSICO (UFW / FIREWALLD)
+          </span>
+          <span id="tool-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-slate-800 text-amber-300 border border-slate-700">
+            ufw
+          </span>
+        </div>
+
+        <h2 id="question-title" class="text-lg sm:text-xl font-bold text-white leading-snug mb-2">
+          Cargando escenario...
+        </h2>
+
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90 text-sm text-slate-300 leading-relaxed space-y-2">
+          <div class="flex items-center gap-2 text-xs font-mono text-amber-400 uppercase tracking-wider">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <span>Ticket de Incidencia · CPD AGE</span>
+          </div>
+          <p id="question-scenario" class="text-slate-200"></p>
+          <p id="question-objective" class="text-cyan-300/90 font-medium text-xs sm:text-sm pt-1 border-t border-slate-800/80"></p>
+        </div>
+
+        <!-- Controles de Pista Gradual -->
+        <div class="mt-4 pt-4 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-mono text-slate-400">ASISTENCIA TÉCNICA (CCN-STIC):</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-hint-1" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition cursor-pointer">
+                💡 Pista 1 (Conceptual)
+              </button>
+              <button id="btn-hint-2" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 transition cursor-pointer">
+                🛠️ Pista 2 (Sintaxis)
+              </button>
+            </div>
+          </div>
+
+          <!-- Contenedor Pista 1 -->
+          <div id="hint-1-box" class="hidden mt-3 p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-xs text-amber-200/90 leading-relaxed">
+            <strong class="font-mono text-amber-400 block mb-1">[PISTA CONCEPTUAL · TEMARIO TAI]</strong>
+            <span id="hint-1-text"></span>
+          </div>
+
+          <!-- Contenedor Pista 2 -->
+          <div id="hint-2-box" class="hidden mt-2.5 p-3 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-purple-200/90 leading-relaxed">
+            <strong class="font-mono text-purple-400 block mb-1">[ESTRUCTURA DE SINTAXIS]</strong>
+            <code id="hint-2-text" class="font-mono text-purple-300 bg-slate-950/80 px-2 py-1 rounded block mt-1"></code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa de Progreso de Salas (20 nodos) -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono font-semibold text-slate-400 uppercase tracking-wider">Mapa de Esclusas del CPD (20 Niveles)</span>
+          <span id="attempts-counter" class="text-xs font-mono text-slate-500">Fallos totales: 0</span>
+        </div>
+        <div id="rooms-grid" class="grid grid-cols-10 gap-1.5">
+          <!-- Se genera dinámicamente con JS -->
+        </div>
+        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <span>1-5: UFW/Firewalld</span>
+          <span>6-10: iptables</span>
+          <span>11-15: NAT/Logs</span>
+          <span>16-20: nftables/CCN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA (7 cols): CONSOLA INTERACTIVA DE ADMINISTRACIÓN -->
+    <section class="lg:col-span-7 flex flex-col">
+      <div class="rounded-2xl bg-[#05080f] border border-slate-800 shadow-2xl overflow-hidden flex flex-col min-h-[500px] sm:min-h-[540px]">
+        
+        <!-- Barra superior de ventana de terminal -->
+        <div class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">root@nodo-fw-age01:~ (SSH · TLS 1.3)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-clear-terminal" type="button" class="text-[11px] font-mono text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 transition cursor-pointer">
+              clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Historial de salida de la consola -->
+        <div id="terminal-output" class="flex-1 p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-3 overflow-y-auto max-h-[400px]">
+          <div class="text-cyan-400">
+            ====================================================================<br/>
+            SISTEMA DE SEGURIDAD PERIMETRAL · ADMINISTRACIÓN GENERAL DEL ESTADO<br/>
+            Entorno de Simulación Práctica — Cuerpo de Técnicos Auxiliares (TAI)<br/>
+            ====================================================================
+          </div>
+          <div class="text-slate-400">
+            Bienvenido/a, opositor/a. Resuelve los 20 incidentes de seguridad aplicando las reglas exactas de cortafuegos. Puedes incluir o no <span class="text-slate-200">sudo</span> al inicio. Escribe <span class="text-amber-300">help</span> para ver comandos auxiliares de terminal.
+          </div>
+        </div>
+
+        <!-- Panel de Rigor Académico tras acierto (Explicación detallada + Botón Siguiente) -->
+        <div id="academic-feedback-panel" class="hidden mx-4 mb-3 p-4 rounded-xl bg-emerald-950/35 border border-emerald-500/40">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
+                <span>✔ REGLA APLICADA Y VALIDADA CORRECTAMENTE</span>
+              </div>
+              <p id="academic-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="mt-3 flex justify-end">
+            <button id="btn-next-level" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
+              <span>Avanzar a la siguiente esclusa</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Línea de entrada de comandos (Prompt) -->
+        <form id="terminal-form" class="border-t border-slate-800/90 bg-slate-950 p-3 sm:p-4 flex items-center gap-2 font-mono text-xs sm:text-sm">
+          <label for="command-input" class="text-emerald-400 font-bold shrink-0 select-none">
+            root@fw-age:~#
+          </label>
+          <input
+            id="command-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Introduce el comando de firewall aquí y pulsa Enter..."
+            class="w-full bg-transparent text-white placeholder-slate-600 focus:outline-none caret-cyan-400"
+          />
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-semibold shrink-0 transition cursor-pointer">
+            Ejecutar
+          </button>
+        </form>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- PANTALLA FINAL DE CERTIFICACIÓN (MODAL) -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-xl w-full rounded-3xl bg-slate-900 border border-emerald-500/40 p-6 sm:p-8 shadow-2xl text-center space-y-5 relative overflow-hidden">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/20">
+        🛡️
+      </div>
+      <div class="space-y-1">
+        <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">ACCESO CONCEDIDO · CERTIFICACIÓN COMPLETADA</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">¡Nivel Técnico TAI - AGE Superado!</h2>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Has completado satisfactoriamente las 20 esclusas de seguridad perimetral y filtrado de paquetes en entornos GNU/Linux de la Administración General del Estado.
+      </p>
+
+      <!-- Resumen estadístico -->
+      <div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950/90 border border-slate-800 font-mono">
+        <div>
+          <div class="text-xs text-slate-400">PUNTUACIÓN</div>
+          <div id="final-score" class="text-xl font-bold text-amber-400 mt-1">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">ERRORES</div>
+          <div id="final-errors" class="text-xl font-bold text-rose-400 mt-1">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-400">PISTAS USADAS</div>
+          <div id="final-hints" class="text-xl font-bold text-cyan-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div id="final-rank-badge" class="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-xs font-mono text-cyan-300">
+        CALIFICACIÓN: APTO CON MENCIÓN HONORÍFICA CCN-CERT
+      </div>
+
+      <div class="pt-2">
+        <button id="btn-restart-game" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer">
+          🔄 Reiniciar Simulación desde el Nivel 1
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BANCO DE 20 PREGUNTAS PROGRESIVAS CON RIGOR ACADÉMICO (TEMARIO TAI - AGE)
+     * Cada objeto contiene:
+     * - id: número de nivel (1..20)
+     * - phase: fase temática
+     * - tool: herramienta principal
+     * - title: título breve del reto
+     * - scenario: contexto realista en un organismo de la AGE
+     * - objective: instrucción precisa a ejecutar
+     * - hint1: pista conceptual basada en el temario oficial
+     * - hint2: esquema de sintaxis del comando
+     * - validators: función que evalúa equivalencias sintácticas (orden de flags, sudo opcional, comillas, etc.)
+     * - canonical: comando de referencia limpio
+     * - explanation: explicación académica rigurosa de cada opción y parámetro
+     */
+    const QUESTIONS = [
+      // ================= FASE I: PERÍMETRO BÁSICO (UFW & FIREWALLD) =================
+      {
+        id: 1,
+        phase: "FASE I · PERÍMETRO BÁSICO",
+        tool: "ufw",
+        title: "Esclusa 01: Activación del Cortafuegos UFW",
+        scenario: "Acabas de desplegar un servidor Ubuntu Server en la subred de intranet de una Delegación del Gobierno. Al auditar su estado inicial, compruebas que Uncomplicated Firewall (UFW) se encuentra inactivo.",
+        objective: "Activa el cortafuegos UFW para que comience a filtrar tráfico y quede habilitado al arranque del sistema.",
+        hint1: "UFW actúa como interfaz simplificada sobre netfilter/iptables. Su subcomando de activación recibe un verbo en inglés de una sola palabra.",
+        hint2: "ufw <acción_activar>",
+        canonical: "ufw enable",
+        validate: (cmd) => /^ufw\s+enable$/.test(cmd),
+        explanation: "El comando 'ufw enable' activa el cortafuegos en tiempo real y habilita su servicio systemd para que persista tras reinicios del servidor. Por defecto en UFW, la política entrante (incoming) es DENY y la saliente (outgoing) es ALLOW."
+      },
+      {
+        id: 2,
+        phase: "FASE I · PERÍMETRO BÁSICO",
+        tool: "ufw",
+        title: "Esclusa 02: Política por Defecto Restrictiva (Zero Trust)",
+        scenario: "Siguiendo las directrices del Esquema Nacional de Seguridad (ENS), todo tráfico entrante no autorizado explícitamente debe ser descartado de forma predeterminada.",
+        objective: "Configura la política por defecto de UFW para denegar (deny) todo el tráfico entrante (incoming).",
+        hint1: "En UFW se emplea el subcomando 'default' seguido de la acción (allow/deny/reject) y la dirección del flujo (incoming/outgoing/routed).",
+        hint2: "ufw default <acción> <dirección>",
+        canonical: "ufw default deny incoming",
+        validate: (cmd) => /^ufw\s+default\s+deny\s+incoming$/.test(cmd),
+        explanation: "'ufw default deny incoming' establece la política base de denegación silenciosa (DROP en netfilter) para cualquier paquete entrante que no coincida con una regla específica posterior."
+      },
+      {
+        id: 3,
+        phase: "FASE I · PERÍMETRO BÁSICO",
+        tool: "ufw",
+        title: "Esclusa 03: Administración Remota Restringida por IP",
+        scenario: "Necesitas permitir el acceso administrativo por SSH (puerto 22/tcp) únicamente desde el puesto de guardia del administrador en la IP 10.20.30.40.",
+        objective: "Añade una regla en UFW que permita tráfico desde la IP 10.20.30.40 hacia cualquier destino en el puerto 22 protocolo TCP.",
+        hint1: "Usa la sintaxis extendida de UFW: 'allow from <IP_origen> to any port <puerto> proto <protocolo>'.",
+        hint2: "ufw allow from 10.20.30.40 to any port 22 proto tcp",
+        canonical: "ufw allow from 10.20.30.40 to any port 22 proto tcp",
+        validate: (cmd) => {
+          return /^ufw\s+allow\s+from\s+10\.20\.30\.40\s+to\s+any\s+port\s+22\s+proto\s+tcp$/.test(cmd) ||
+                 /^ufw\s+allow\s+proto\s+tcp\s+from\s+10\.20\.30\.40\s+to\s+any\s+port\s+22$/.test(cmd);
+        },
+        explanation: "La regla 'ufw allow from 10.20.30.40 to any port 22 proto tcp' acota tanto la dirección IP de origen como el puerto de destino (22) y el protocolo de transporte (TCP), minimizando la superficie de exposición del demonio sshd."
+      },
+      {
+        id: 4,
+        phase: "FASE I · PERÍMETRO BÁSICO",
+        tool: "firewall-cmd",
+        title: "Esclusa 04: Publicación Permanente de HTTPS en Firewalld",
+        scenario: "En un servidor Red Hat Enterprise Linux / Rocky Linux que aloja la Sede Electrónica, el demonio firewalld está activo en la zona 'public'. Debes autorizar el tráfico web seguro (https).",
+        objective: "Añade el servicio 'https' de forma permanente en la zona 'public' usando firewall-cmd.",
+        hint1: "En firewall-cmd debes especificar la zona (--zone=public), el flag de persistencia (--permanent) y la adición del servicio (--add-service=https).",
+        hint2: "firewall-cmd --zone=public --add-service=https --permanent",
+        canonical: "firewall-cmd --zone=public --add-service=https --permanent",
+        validate: (cmd) => {
+          if (!cmd.startsWith("firewall-cmd ")) return false;
+          const parts = cmd.split(/\s+/).slice(1);
+          const hasZone = parts.includes("--zone=public");
+          const hasPerm = parts.includes("--permanent");
+          const hasSvc = parts.includes("--add-service=https");
+          return parts.length === 3 && hasZone && hasPerm && hasSvc;
+        },
+        explanation: "Firewalld gestiona configuraciones en tiempo de ejecución (runtime) y permanentes (--permanent). Sin '--permanent', la regla desaparecería al reiniciar firewalld. Recuerda que tras añadir reglas permanentes se ejecuta 'firewall-cmd --reload' para aplicarlas en caliente."
+      },
+      {
+        id: 5,
+        phase: "FASE I · PERÍMETRO BÁSICO",
+        tool: "firewall-cmd",
+        title: "Esclusa 05: Recarga en Caliente de Firewalld",
+        scenario: "Has grabado las reglas permanentes de los servicios web en firewalld, pero aún no están activas en el kernel porque el estado en ejecución (runtime) no se ha sincronizado.",
+        objective: "Recarga la configuración de firewalld sin interrumpir las conexiones activas existentes.",
+        hint1: "El parámetro de firewall-cmd encargado de volcar la configuración permanente a runtime sin perder estado es '--reload'.",
+        hint2: "firewall-cmd --reload",
+        canonical: "firewall-cmd --reload",
+        validate: (cmd) => /^firewall-cmd\s+--reload$/.test(cmd),
+        explanation: "'firewall-cmd --reload' aplica las reglas permanentes conservando el estado de las conexiones establecidas (stateful), a diferencia de '--complete-reload', que reinicia por completo netfilter y corta las sesiones activas."
+      },
+
+      // ================= FASE II: FILTRADO DE PAQUETES CON IPTABLES =================
+      {
+        id: 6,
+        phase: "FASE II · FILTRADO CON IPTABLES",
+        tool: "iptables",
+        title: "Esclusa 06: Inspección Detallada de Reglas de Filtrado",
+        scenario: "Auditas un cortafuegos Linux clásico basado en iptables. Necesitas listar todas las reglas de la tabla por defecto (filter) mostrando números de línea, direcciones IP numéricas (sin resolución DNS inversa) y contadores detallados.",
+        objective: "Lista las reglas de iptables con salida detallada (-v), numérica (-n) y con números de línea (--line-numbers).",
+        hint1: "Usa el comando '-L' (o '--list') combinado con los modificadores '-v', '-n' y '--line-numbers'.",
+        hint2: "iptables -L -n -v --line-numbers",
+        canonical: "iptables -L -n -v --line-numbers",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasList = /(^|\s)(-L|--list)(\s|$)/.test(cmd);
+          const hasLine = /(^|\s)--line-numbers(\s|$)/.test(cmd);
+          const hasN = /(^|\s)-[a-zA-Z]*n[a-zA-Z]*(\s|$)/.test(cmd);
+          const hasV = /(^|\s)-[a-zA-Z]*v[a-zA-Z]*(\s|$)/.test(cmd);
+          return hasList && hasLine && hasN && hasV;
+        },
+        explanation: "En iptables: '-L' lista las cadenas de la tabla filter; '-n' evita consultas DNS lentas mostrando IPs y puertos numéricos; '-v' muestra paquetes/bytes procesados e interfaces; '--line-numbers' numera cada regla para poder insertar (-I) o borrar (-D) por índice."
+      },
+      {
+        id: 7,
+        phase: "FASE II · FILTRADO CON IPTABLES",
+        tool: "iptables",
+        title: "Esclusa 07: Política Base DROP en Cadena INPUT",
+        scenario: "El bastión de comunicaciones tiene actualmente la política por defecto ACCEPT en la cadena INPUT. Debes endurecerla para descartar todo tráfico destinado al propio equipo que no cumpla una regla explícita.",
+        objective: "Establece la política por defecto (policy) de la cadena INPUT a DROP en iptables.",
+        hint1: "La opción de iptables para definir la política predeterminada de una cadena incorporada es '-P' (en mayúscula).",
+        hint2: "iptables -P INPUT DROP",
+        canonical: "iptables -P INPUT DROP",
+        validate: (cmd) => /^iptables\s+(-P|--policy)\s+INPUT\s+DROP$/.test(cmd),
+        explanation: "El flag '-P INPUT DROP' fija la política por defecto de la cadena INPUT de la tabla 'filter'. Solo las cadenas predefinidas (INPUT, OUTPUT, FORWARD, etc.) admiten política por defecto; las cadenas definidas por el usuario no tienen política."
+      },
+      {
+        id: 8,
+        phase: "FASE II · FILTRADO CON IPTABLES",
+        tool: "iptables",
+        title: "Esclusa 08: Cortafuegos con Estado (Stateful Inspection)",
+        scenario: "Al fijar INPUT a DROP, las respuestas a las peticiones que realiza nuestro servidor hacia fuera quedarán bloqueadas salvo que habilitemos el seguimiento de conexiones (conntrack).",
+        objective: "Añade al final (-A) de la cadena INPUT una regla que acepte (ACCEPT) paquetes con estado ESTABLISHED,RELATED usando el módulo conntrack.",
+        hint1: "Utiliza '-A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT'.",
+        hint2: "iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+        canonical: "iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasChain = /(^|\s)-A\s+INPUT(\s|$)/.test(cmd);
+          const hasMod = /(^|\s)-m\s+conntrack(\s|$)/.test(cmd);
+          const hasState = /(^|\s)--ctstate\s+(ESTABLISHED,RELATED|RELATED,ESTABLISHED)(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+ACCEPT(\s|$)/.test(cmd);
+          return hasChain && hasMod && hasState && hasTarget;
+        },
+        explanation: "El módulo 'conntrack' (sucesor moderno del obsoleto '-m state') inspecciona la tabla de estados del kernel. Permitir 'ESTABLISHED,RELATED' garantiza que el tráfico de retorno de conexiones legítimas y sus canales auxiliares (como errores ICMP) fluyan sin abrir puertos estáticos."
+      },
+      {
+        id: 9,
+        phase: "FASE II · FILTRADO CON IPTABLES",
+        tool: "iptables",
+        title: "Esclusa 09: Tráfico Interno de Interfaz Loopback",
+        scenario: "Varios demonios locales (base de datos PostgreSQL y servidor de aplicaciones Java) se comunican a través de la interfaz de bucle local 'lo' y están fallando por la política DROP.",
+        objective: "Inserta en la primera posición (-I INPUT 1) una regla que acepte todo el tráfico entrante por la interfaz 'lo'.",
+        hint1: "La opción '-I INPUT 1' inserta en la posición 1, y el selector de interfaz de entrada es '-i lo'.",
+        hint2: "iptables -I INPUT 1 -i lo -j ACCEPT",
+        canonical: "iptables -I INPUT 1 -i lo -j ACCEPT",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasInsert = /(^|\s)-I\s+INPUT\s+1(\s|$)/.test(cmd);
+          const hasIface = /(^|\s)-i\s+lo(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+ACCEPT(\s|$)/.test(cmd);
+          return hasInsert && hasIface && hasTarget;
+        },
+        explanation: "La opción '-I INPUT 1' sitúa la regla en la cabecera de la cadena INPUT para evaluación inmediata, y '-i lo' filtra por interfaz de entrada loopback (127.0.0.1 / ::1), indispensable para el correcto funcionamiento de servicios IPC locales."
+      },
+      {
+        id: 10,
+        phase: "FASE II · FILTRADO CON IPTABLES",
+        tool: "iptables",
+        title: "Esclusa 10: Mitigación de Ataque desde Subred Externa",
+        scenario: "El SOC del CCN-CERT alerta de un escaneo agresivo de puertos procedente del bloque CIDR 198.51.100.0/24 sobre la interfaz externa eth0.",
+        objective: "Inserta al inicio de INPUT (-I INPUT) una regla que descarte (DROP) todo tráfico proveniente de la red origen 198.51.100.0/24.",
+        hint1: "Usa '-I INPUT' (sin número asume posición 1), '-s 198.51.100.0/24' para la red origen y '-j DROP'.",
+        hint2: "iptables -I INPUT -s 198.51.100.0/24 -j DROP",
+        canonical: "iptables -I INPUT -s 198.51.100.0/24 -j DROP",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasInsert = /(^|\s)-I\s+INPUT(\s+1)?(\s|$)/.test(cmd);
+          const hasSrc = /(^|\s)(-s|--source)\s+198\.51\.100\.0\/24(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+DROP(\s|$)/.test(cmd);
+          return hasInsert && hasSrc && hasTarget;
+        },
+        explanation: "Al usar '-I INPUT' sin índice explícito, iptables inserta la regla en la posición 1, asegurando que el bloqueo de la red atacante ('-s 198.51.100.0/24') tenga prioridad antes de cualquier regla de aceptación posterior."
+      },
+
+      // ================= FASE III: NAT, REDIRECCIÓN, PERSISTENCIA Y LOGS =================
+      {
+        id: 11,
+        phase: "FASE III · NAT, LOGS Y PERSISTENCIA",
+        tool: "iptables",
+        title: "Esclusa 11: Enmascaramiento de Salida (SNAT / MASQUERADE)",
+        scenario: "El servidor Linux actúa como pasarela (router) hacia Internet para la red interna de gestión (172.16.0.0/24) a través de su interfaz WAN 'eth0', que tiene IP pública dinámica.",
+        objective: "Añade en la tabla 'nat' (-t nat), cadena POSTROUTING, una regla para enmascarar (MASQUERADE) el tráfico saliente por 'eth0' desde el origen 172.16.0.0/24.",
+        hint1: "Necesitas especificar '-t nat -A POSTROUTING -s 172.16.0.0/24 -o eth0 -j MASQUERADE'.",
+        hint2: "iptables -t nat -A POSTROUTING -s 172.16.0.0/24 -o eth0 -j MASQUERADE",
+        canonical: "iptables -t nat -A POSTROUTING -s 172.16.0.0/24 -o eth0 -j MASQUERADE",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasTable = /(^|\s)-t\s+nat(\s|$)/.test(cmd);
+          const hasChain = /(^|\s)-A\s+POSTROUTING(\s|$)/.test(cmd);
+          const hasSrc = /(^|\s)-s\s+172\.16\.0\.0\/24(\s|$)/.test(cmd);
+          const hasOut = /(^|\s)-o\s+eth0(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+MASQUERADE(\s|$)/.test(cmd);
+          return hasTable && hasChain && hasSrc && hasOut && hasTarget;
+        },
+        explanation: "El objetivo MASQUERADE en la tabla 'nat' (cadena POSTROUTING) realiza traducción dinámica de direcciones de origen (SNAT) adaptándose automáticamente a la IP asignada a la interfaz de salida ('-o eth0')."
+      },
+      {
+        id: 12,
+        phase: "FASE III · NAT, LOGS Y PERSISTENCIA",
+        tool: "iptables",
+        title: "Esclusa 12: Publicación de Servidor Web en DMZ (DNAT)",
+        scenario: "Las peticiones TCP entrantes por la interfaz externa 'eth0' al puerto 8443 deben redirigirse internamente al servidor de aplicaciones ubicado en la DMZ en la IP 10.10.50.20 puerto 443.",
+        objective: "Configura una regla DNAT en la tabla 'nat', cadena PREROUTING, para redirigir tráfico TCP de 'eth0' puerto 8443 hacia 10.10.50.20:443.",
+        hint1: "En PREROUTING de '-t nat' se usa '-i eth0 -p tcp --dport 8443 -j DNAT --to-destination 10.10.50.20:443'.",
+        hint2: "iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8443 -j DNAT --to-destination 10.10.50.20:443",
+        canonical: "iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 8443 -j DNAT --to-destination 10.10.50.20:443",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasTable = /(^|\s)-t\s+nat(\s|$)/.test(cmd);
+          const hasChain = /(^|\s)-A\s+PREROUTING(\s|$)/.test(cmd);
+          const hasIn = /(^|\s)-i\s+eth0(\s|$)/.test(cmd);
+          const hasProto = /(^|\s)-p\s+tcp(\s|$)/.test(cmd);
+          const hasDport = /(^|\s)--dport\s+8443(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+DNAT(\s|$)/.test(cmd);
+          const hasDest = /(^|\s)(--to-destination|--to)\s+10\.10\.50\.20:443(\s|$)/.test(cmd);
+          return hasTable && hasChain && hasIn && hasProto && hasDport && hasTarget && hasDest;
+        },
+        explanation: "La traducción de dirección de destino (DNAT) ocurre antes de la decisión de enrutamiento, por lo que debe residir en la cadena PREROUTING de la tabla 'nat'. Además, requiere tener activado 'net.ipv4.ip_forward=1' y permitida la cadena FORWARD."
+      },
+      {
+        id: 13,
+        phase: "FASE III · NAT, LOGS Y PERSISTENCIA",
+        tool: "iptables",
+        title: "Esclusa 13: Auditoría y Registro de Paquetes Sospechosos",
+        scenario: "Para cumplir con la trazabilidad exigida por el ENS, antes de descartar intentos de conexión al puerto TCP 23 (Telnet), debemos registrarlos en syslog con un prefijo identificativo.",
+        objective: "Añade en INPUT una regla para tráfico TCP puerto destino 23 con objetivo LOG y prefijo 'TELNET_DROP: '.",
+        hint1: "El objetivo '-j LOG' no termina la evaluación del paquete; admite '--log-prefix \"TELNET_DROP: \"'.",
+        hint2: "iptables -A INPUT -p tcp --dport 23 -j LOG --log-prefix \"TELNET_DROP: \"",
+        canonical: 'iptables -A INPUT -p tcp --dport 23 -j LOG --log-prefix "TELNET_DROP: "',
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasChain = /(^|\s)-A\s+INPUT(\s|$)/.test(cmd);
+          const hasProto = /(^|\s)-p\s+tcp(\s|$)/.test(cmd);
+          const hasDport = /(^|\s)--dport\s+23(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+LOG(\s|$)/.test(cmd);
+          const hasPrefix = /--log-prefix\s+["']?TELNET_DROP:\s?["']?/.test(cmd);
+          return hasChain && hasProto && hasDport && hasTarget && hasPrefix;
+        },
+        explanation: "El target '-j LOG' es un objetivo no terminal: envía la cabecera del paquete al registro del kernel (dmesg / /var/log/syslog) con el prefijo indicado (máximo 29 caracteres) y continúa evaluando la siguiente regla de la cadena."
+      },
+      {
+        id: 14,
+        phase: "FASE III · NAT, LOGS Y PERSISTENCIA",
+        tool: "iptables",
+        title: "Esclusa 14: Filtrado Multipuerto en una Sola Regla",
+        scenario: "Para optimizar el rendimiento de CPU del cortafuegos, debes permitir en una única regla los puertos TCP 80 (HTTP), 443 (HTTPS) y 8080 (Proxy inverso) en la cadena INPUT.",
+        objective: "Añade en INPUT una regla TCP que use el módulo 'multiport' (--dports 80,443,8080) y salte a ACCEPT.",
+        hint1: "Carga la extensión '-m multiport' y especifica la lista separada por comas con '--dports 80,443,8080'.",
+        hint2: "iptables -A INPUT -p tcp -m multiport --dports 80,443,8080 -j ACCEPT",
+        canonical: "iptables -A INPUT -p tcp -m multiport --dports 80,443,8080 -j ACCEPT",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasChain = /(^|\s)-A\s+INPUT(\s|$)/.test(cmd);
+          const hasProto = /(^|\s)-p\s+tcp(\s|$)/.test(cmd);
+          const hasMod = /(^|\s)-m\s+multiport(\s|$)/.test(cmd);
+          const hasPorts = /(^|\s)--dports\s+80,443,8080(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+ACCEPT(\s|$)/.test(cmd);
+          return hasChain && hasProto && hasMod && hasPorts && hasTarget;
+        },
+        explanation: "El módulo 'multiport' permite agrupar hasta 15 puertos no consecutivos en una única regla (usando '--dports' para destino, '--sports' para origen o '--ports' para ambos), reduciendo el recorrido lineal de reglas."
+      },
+      {
+        id: 15,
+        phase: "FASE III · NAT, LOGS Y PERSISTENCIA",
+        tool: "iptables-save",
+        title: "Esclusa 15: Volcado Persistente de Reglas en Debian/Ubuntu",
+        scenario: "Las reglas cargadas directamente con el comando iptables residen únicamente en memoria RAM y se perderán si hay un corte eléctrico en el CPD.",
+        objective: "Exporta la configuración completa actual de iptables al archivo estándar de persistencia '/etc/iptables/rules.v4'.",
+        hint1: "Utiliza la utilidad 'iptables-save' redirigiendo su salida estándar (>) hacia '/etc/iptables/rules.v4'.",
+        hint2: "iptables-save > /etc/iptables/rules.v4",
+        canonical: "iptables-save > /etc/iptables/rules.v4",
+        validate: (cmd) => /^iptables-save\s*>\s*\/etc\/iptables\/rules\.v4$/.test(cmd),
+        explanation: "'iptables-save' vuelca todas las tablas y cadenas activas en formato legible y atómico. En distribuciones Debian/Ubuntu con el paquete 'iptables-persistent' (netfilter-persistent), este archivo se restaura automáticamente en el arranque mediante 'iptables-restore'."
+      },
+
+      // ================= FASE IV: NFTABLES MODERNO Y HARDENING AVANZADO =================
+      {
+        id: 16,
+        phase: "FASE IV · NFTABLES Y HARDENING CCN",
+        tool: "nft",
+        title: "Esclusa 16: Auditoría del Conjunto de Reglas en nftables",
+        scenario: "En las nuevas distribuciones Linux desplegadas en la AGE (Debian 12 / RHEL 9), nftables sustituye al antiguo framework iptables. Necesitas inspeccionar todo el conjunto de reglas activo en el kernel.",
+        objective: "Muestra el ruleset completo activo mediante la herramienta de línea de comandos 'nft'.",
+        hint1: "El comando 'nft' emplea lenguaje natural estructurado: 'nft list <objeto>'.",
+        hint2: "nft list ruleset",
+        canonical: "nft list ruleset",
+        validate: (cmd) => /^nft\s+list\s+ruleset$/.test(cmd),
+        explanation: "A diferencia de iptables (que fragmentaba IPv4, IPv6, ARP y Bridge en herramientas distintas), 'nft list ruleset' muestra de forma unificada y jerárquica todas las familias (inet, ip, ip6, arp, bridge), tablas, cadenas, conjuntos (sets) y reglas."
+      },
+      {
+        id: 17,
+        phase: "FASE IV · NFTABLES Y HARDENING CCN",
+        tool: "nft",
+        title: "Esclusa 17: Creación de Tabla Dual-Stack (inet) en nftables",
+        scenario: "Vas a construir desde cero un cortafuegos moderno que filtre simultáneamente tráfico IPv4 e IPv6 en una misma estructura lógica.",
+        objective: "Crea una tabla llamada 'cortafuegos_age' perteneciente a la familia 'inet' utilizando nft.",
+        hint1: "La familia 'inet' en nftables engloba tanto IPv4 como IPv6. Sintaxis: 'nft add table <familia> <nombre>'.",
+        hint2: "nft add table inet cortafuegos_age",
+        canonical: "nft add table inet cortafuegos_age",
+        validate: (cmd) => /^nft\s+add\s+table\s+inet\s+cortafuegos_age$/.test(cmd),
+        explanation: "En nftables no existen tablas predefinidas como en iptables. La familia 'inet' permite definir reglas dual-stack (IPv4 + IPv6) sin duplicar trabajo, mejorando la coherencia de seguridad en redes con transición a IPv6 en la Administración."
+      },
+      {
+        id: 18,
+        phase: "FASE IV · NFTABLES Y HARDENING CCN",
+        tool: "nft",
+        title: "Esclusa 18: Cadena Base con Hook Input y Política Drop",
+        scenario: "Dentro de la tabla 'inet cortafuegos_age' debes declarar la cadena base que intercepte todo el tráfico entrante al host con política predeterminada de descarte.",
+        objective: "Añade la cadena 'entrada' en 'inet cortafuegos_age' con tipo 'filter', hook 'input', prioridad '0' y política 'drop'.",
+        hint1: "En nftables las propiedades de una cadena base van entre llaves: '{ type filter hook input priority 0; policy drop; }'.",
+        hint2: "nft add chain inet cortafuegos_age entrada { type filter hook input priority 0; policy drop; }",
+        canonical: "nft add chain inet cortafuegos_age entrada { type filter hook input priority 0; policy drop; }",
+        validate: (cmd) => {
+          const normalized = cmd.replace(/\s+/g, " ").replace(/\{\s*/g, "{ ").replace(/\s*\}/g, " }").replace(/\s*;\s*/g, "; ");
+          return /^nft add chain inet cortafuegos_age entrada \{ type filter hook input priority (0|filter); policy drop;? \}$/.test(normalized);
+        },
+        explanation: "En nftables solo las cadenas vinculadas a un 'hook' de netfilter (input, forward, output, prerouting, postrouting) reciben tráfico del kernel. Especificar 'policy drop' dentro de la definición establece el cierre por defecto."
+      },
+      {
+        id: 19,
+        phase: "FASE IV · NFTABLES Y HARDENING CCN",
+        tool: "nft",
+        title: "Esclusa 19: Conjunto Anónimo de Puertos TCP en nftables",
+        scenario: "Deseas autorizar en una única regla atómica de nftables el tráfico TCP entrante hacia los puertos 22, 80 y 443 en la cadena 'entrada' de la tabla 'inet cortafuegos_age'.",
+        objective: "Añade una regla en 'inet cortafuegos_age entrada' que acepte tráfico 'tcp dport { 22, 80, 443 }'.",
+        hint1: "Usa 'nft add rule inet cortafuegos_age entrada tcp dport { 22, 80, 443 } accept'.",
+        hint2: "nft add rule inet cortafuegos_age entrada tcp dport { 22, 80, 443 } accept",
+        canonical: "nft add rule inet cortafuegos_age entrada tcp dport { 22, 80, 443 } accept",
+        validate: (cmd) => {
+          const normalized = cmd.replace(/\s+/g, " ").replace(/\{\s*/g, "{ ").replace(/\s*\}/g, " }").replace(/\s*,\s*/g, ", ");
+          return /^nft add rule inet cortafuegos_age entrada tcp dport \{ 22, 80, 443 \} accept$/.test(normalized);
+        },
+        explanation: "Los conjuntos anónimos ('{ 22, 80, 443 }') son una ventaja nativa de nftables: permiten evaluar múltiples valores en complejidad O(1) mediante tablas hash internas del kernel sin necesidad de cargar módulos externos."
+      },
+      {
+        id: 20,
+        phase: "FASE IV · NFTABLES Y HARDENING CCN",
+        tool: "iptables",
+        title: "Esclusa 20 (FINAL): Mitigación de Fuerza Bruta SSH con Limit",
+        scenario: "Última esclusa de seguridad antes de certificar el nodo crítico de la AGE: debes limitar el ritmo de nuevas conexiones SSH (puerto 22/tcp) a un máximo de 3 por minuto para frenar ataques de diccionario automatizados.",
+        objective: "Añade en INPUT una regla TCP puerto 22 con estado NEW (-m conntrack --ctstate NEW) y módulo limit (-m limit --limit 3/min) con objetivo ACCEPT.",
+        hint1: "Combina los dos módulos en la misma regla: '-m conntrack --ctstate NEW -m limit --limit 3/min -j ACCEPT'.",
+        hint2: "iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -m limit --limit 3/min -j ACCEPT",
+        canonical: "iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -m limit --limit 3/min -j ACCEPT",
+        validate: (cmd) => {
+          if (!cmd.startsWith("iptables ")) return false;
+          const hasChain = /(^|\s)-A\s+INPUT(\s|$)/.test(cmd);
+          const hasProto = /(^|\s)-p\s+tcp(\s|$)/.test(cmd);
+          const hasDport = /(^|\s)--dport\s+22(\s|$)/.test(cmd);
+          const hasConntrack = /(^|\s)-m\s+conntrack(\s|$)/.test(cmd);
+          const hasNew = /(^|\s)--ctstate\s+NEW(\s|$)/.test(cmd);
+          const hasLimitMod = /(^|\s)-m\s+limit(\s|$)/.test(cmd);
+          const hasLimitRate = /(^|\s)--limit\s+3\/(min|minute)(\s|$)/.test(cmd);
+          const hasTarget = /(^|\s)-j\s+ACCEPT(\s|$)/.test(cmd);
+          return hasChain && hasProto && hasDport && hasConntrack && hasNew && hasLimitMod && hasLimitRate && hasTarget;
+        },
+        explanation: "¡Enhorabuena! Esta regla combina inspección de estado ('--ctstate NEW') con limitación de tasa mediante cubo de tokens ('-m limit --limit 3/min'). Al combinarse con una política base DROP, solo permite 3 intentos iniciales por minuto y descarta silenciosamente las ráfagas de fuerza bruta."
+      }
+    ];
+
+    // ================= ESTADO DE LA APLICACIÓN =================
+    const state = {
+      currentIndex: 0,
+      completed: new Array(QUESTIONS.length).fill(false),
+      score: 0,
+      errors: 0,
+      hintsUsed: 0,
+      hint1Revealed: false,
+      hint2Revealed: false,
+      levelSolved: false,
+      commandHistory: [],
+      historyPointer: -1
+    };
+
+    // ================= REFERENCIAS DOM =================
+    const dom = {
+      hudLevel: document.getElementById("hud-level"),
+      hudScore: document.getElementById("hud-score"),
+      progressBar: document.getElementById("global-progress-bar"),
+      stageBadge: document.getElementById("stage-badge"),
+      toolBadge: document.getElementById("tool-badge"),
+      questionTitle: document.getElementById("question-title"),
+      questionScenario: document.getElementById("question-scenario"),
+      questionObjective: document.getElementById("question-objective"),
+      btnHint1: document.getElementById("btn-hint-1"),
+      btnHint2: document.getElementById("btn-hint-2"),
+      hint1Box: document.getElementById("hint-1-box"),
+      hint1Text: document.getElementById("hint-1-text"),
+      hint2Box: document.getElementById("hint-2-box"),
+      hint2Text: document.getElementById("hint-2-text"),
+      roomsGrid: document.getElementById("rooms-grid"),
+      attemptsCounter: document.getElementById("attempts-counter"),
+      terminalOutput: document.getElementById("terminal-output"),
+      terminalForm: document.getElementById("terminal-form"),
+      commandInput: document.getElementById("command-input"),
+      btnClearTerminal: document.getElementById("btn-clear-terminal"),
+      academicPanel: document.getElementById("academic-feedback-panel"),
+      academicExplanation: document.getElementById("academic-explanation"),
+      btnNextLevel: document.getElementById("btn-next-level"),
+      victoryModal: document.getElementById("victory-modal"),
+      finalScore: document.getElementById("final-score"),
+      finalErrors: document.getElementById("final-errors"),
+      finalHints: document.getElementById("final-hints"),
+      finalRankBadge: document.getElementById("final-rank-badge"),
+      btnRestartGame: document.getElementById("btn-restart-game"),
+      toggleMemeBtn: document.getElementById("toggle-meme-btn"),
+      memeOverlay: document.getElementById("meme-overlay"),
+      memeBtnLabel: document.getElementById("meme-btn-label")
+    };
+
+    // ================= RENDERIZADO DE INTERFAZ Y NIVEL =================
+    function renderRoomsGrid() {
+      dom.roomsGrid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const cell = document.createElement("div");
+        const isCurrent = idx === state.currentIndex;
+        const isDone = state.completed[idx];
+
+        let classes = "h-7 rounded-md flex items-center justify-center text-[11px] font-mono font-bold border transition-all select-none ";
+        if (isDone) {
+          classes += "bg-emerald-500/20 border-emerald-500/60 text-emerald-300";
+        } else if (isCurrent) {
+          classes += "bg-cyan-500/25 border-cyan-400 text-white ring-2 ring-cyan-400/40 scale-105";
+        } else {
+          classes += "bg-slate-950 border-slate-800 text-slate-600";
+        }
+
+        cell.className = classes;
+        cell.textContent = String(q.id).padStart(2, "0");
+        cell.title = `Nivel ${q.id}: ${q.title}`;
+        dom.roomsGrid.appendChild(cell);
+      });
+    }
+
+    function loadQuestion(index) {
+      const q = QUESTIONS[index];
+      state.hint1Revealed = false;
+      state.hint2Revealed = false;
+      state.levelSolved = false;
+
+      // Actualizar HUD
+      dom.hudLevel.textContent = `${String(q.id).padStart(2, "0")} / ${QUESTIONS.length}`;
+      dom.hudScore.textContent = state.score;
+      const progressPct = ((index) / QUESTIONS.length) * 100;
+      dom.progressBar.style.width = `${Math.max(5, progressPct)}%`;
+      dom.attemptsCounter.textContent = `Fallos totales: ${state.errors}`;
+
+      // Actualizar Enunciado
+      dom.stageBadge.textContent = q.phase;
+      dom.toolBadge.textContent = q.tool;
+      dom.questionTitle.textContent = q.title;
+      dom.questionScenario.textContent = q.scenario;
+      dom.questionObjective.textContent = `🎯 Objetivo: ${q.objective}`;
+
+      // Resetear pistas y feedback
+      dom.hint1Box.classList.add("hidden");
+      dom.hint2Box.classList.add("hidden");
+      dom.hint1Text.textContent = q.hint1;
+      dom.hint2Text.textContent = q.hint2;
+      dom.academicPanel.classList.add("hidden");
+
+      // Habilitar input
+      dom.commandInput.disabled = false;
+      dom.commandInput.value = "";
+      dom.commandInput.focus();
+
+      renderRoomsGrid();
+
+      appendTerminalLine(
+        `<span class="text-cyan-400 font-bold">[ESCLUSA ${String(q.id).padStart(2, "0")}/20]</span> <span class="text-slate-300">${escapeHtml(q.title)}</span>`,
+        "mt-2 pt-2 border-t border-slate-800/80"
+      );
+    }
+
+    function appendTerminalLine(htmlContent, extraClass = "") {
+      const div = document.createElement("div");
+      div.className = `leading-relaxed break-words ${extraClass}`;
+      div.innerHTML = htmlContent;
+      dom.terminalOutput.appendChild(div);
+      dom.terminalOutput.scrollTop = dom.terminalOutput.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ================= PROCESAMIENTO DE COMANDOS =================
+    function normalizeCommand(raw) {
+      let cleaned = raw.trim().replace(/\s+/g, " ");
+      // Permitir 'sudo ' opcional al principio
+      if (cleaned.startsWith("sudo ")) {
+        cleaned = cleaned.slice(5).trim();
+      }
+      return cleaned;
+    }
+
+    function handleCommandSubmit(e) {
+      e.preventDefault();
+      const rawInput = dom.commandInput.value;
+      if (!rawInput.trim()) return;
+
+      // Guardar en historial
+      state.commandHistory.push(rawInput);
+      state.historyPointer = state.commandHistory.length;
+
+      // Mostrar comando ejecutado en terminal
+      appendTerminalLine(
+        `<span class="text-emerald-400 font-bold">root@fw-age:~#</span> <span class="text-white">${escapeHtml(rawInput)}</span>`
+      );
+      dom.commandInput.value = "";
+
+      const cmd = normalizeCommand(rawInput);
+
+      // Comandos auxiliares de consola
+      if (cmd === "clear") {
+        dom.terminalOutput.innerHTML = "";
+        return;
+      }
+      if (cmd === "help") {
+        appendTerminalLine(
+          `<span class="text-amber-300">Comandos de utilidad disponibles:</span><br/>` +
+          `• <span class="text-cyan-300">clear</span>: Limpia la pantalla de la terminal.<br/>` +
+          `• <span class="text-cyan-300">hint</span>: Despliega la pista conceptual de la esclusa actual.<br/>` +
+          `• <span class="text-cyan-300">status</span>: Muestra la herramienta esperada para el incidente actual.<br/>` +
+          `• Puedes escribir los comandos con o sin <span class="text-slate-200">sudo</span>.`
+        );
+        return;
+      }
+      if (cmd === "hint") {
+        revealHint1();
+        appendTerminalLine(`<span class="text-amber-300">💡 Pista conceptual desplegada en el panel izquierdo.</span>`);
+        return;
+      }
+      if (cmd === "status") {
+        const currentQ = QUESTIONS[state.currentIndex];
+        appendTerminalLine(`<span class="text-cyan-300">Subsistema activo: ${currentQ.tool} | Nivel ${currentQ.id}/20</span>`);
+        return;
+      }
+
+      if (state.levelSolved) {
+        appendTerminalLine(`<span class="text-emerald-400">Esta esclusa ya está desbloqueada. Pulsa "Avanzar a la siguiente esclusa".</span>`);
+        return;
+      }
+
+      const currentQ = QUESTIONS[state.currentIndex];
+
+      // Validación del comando contra el reto actual
+      if (currentQ.validate(cmd)) {
+        state.levelSolved = true;
+        state.completed[state.currentIndex] = true;
+
+        // Cálculo de puntuación académica
+        let earned = 100;
+        if (state.hint1Revealed) earned -= 15;
+        if (state.hint2Revealed) earned -= 25;
+        earned = Math.max(40, earned);
+        state.score += earned;
+
+        dom.hudScore.textContent = state.score;
+        renderRoomsGrid();
+
+        appendTerminalLine(
+          `<span class="text-emerald-400 font-bold">[OK] Regla verificada en el kernel (+${earned} pts).</span>`
+        );
+
+        // Mostrar explicación académica
+        dom.academicExplanation.innerHTML =
+          `<span class="block font-mono text-xs text-emerald-300 mb-1">Comando canónico: <code>${escapeHtml(currentQ.canonical)}</code></span>` +
+          escapeHtml(currentQ.explanation);
+        dom.academicPanel.classList.remove("hidden");
+
+        // Cambiar texto del botón si es la última pregunta
+        if (state.currentIndex === QUESTIONS.length - 1) {
+          dom.btnNextLevel.innerHTML = `<span>Finalizar Escape Room y Ver Certificación</span> <span>🏆</span>`;
+          dom.progressBar.style.width = "100%";
+        } else {
+          dom.btnNextLevel.innerHTML = `<span>Avanzar a la siguiente esclusa</span> <span>→</span>`;
+        }
+      } else {
+        state.errors += 1;
+        dom.attemptsCounter.textContent = `Fallos totales: ${state.errors}`;
+        appendTerminalLine(
+          `<span class="text-rose-400 font-bold">[ERROR DE SINTAXIS O POLÍTICA]</span> <span class="text-slate-300">El comando no cumple exactamente los requisitos técnicos del incidente (${currentQ.tool}). Revisa parámetros, tablas, cadenas o solicita una pista.</span>`
+        );
+      }
+    }
+
+    // ================= GESTIÓN DE PISTAS =================
+    function revealHint1() {
+      if (!state.hint1Revealed) {
+        state.hint1Revealed = true;
+        state.hintsUsed += 1;
+      }
+      dom.hint1Box.classList.remove("hidden");
+    }
+
+    function revealHint2() {
+      if (!state.hint1Revealed) revealHint1();
+      if (!state.hint2Revealed) {
+        state.hint2Revealed = true;
+        state.hintsUsed += 1;
+      }
+      dom.hint2Box.classList.remove("hidden");
+    }
+
+    // ================= PANTALLA FINAL Y REINICIO =================
+    function showVictoryScreen() {
+      dom.finalScore.textContent = state.score;
+      dom.finalErrors.textContent = state.errors;
+      dom.finalHints.textContent = state.hintsUsed;
+
+      if (state.score >= 1850 && state.errors <= 2) {
+        dom.finalRankBadge.textContent = "CALIFICACIÓN: SOBRESALIENTE · NIVEL EXPERTO ENS / CCN-CERT";
+      } else if (state.score >= 1500) {
+        dom.finalRankBadge.textContent = "CALIFICACIÓN: NOTABLE · APTO PARA PLAZA TAI - AGE";
+      } else {
+        dom.finalRankBadge.textContent = "CALIFICACIÓN: APTO · ENTRENAMIENTO COMPLETADO";
+      }
+
+      dom.victoryModal.classList.remove("hidden");
+    }
+
+    function restartSimulation() {
+      state.currentIndex = 0;
+      state.completed = new Array(QUESTIONS.length).fill(false);
+      state.score = 0;
+      state.errors = 0;
+      state.hintsUsed = 0;
+      dom.victoryModal.classList.add("hidden");
+      dom.terminalOutput.innerHTML = "";
+      appendTerminalLine(`<span class="text-cyan-400 font-bold">>>> REINICIANDO ENTORNO DE SIMULACIÓN TAI - AGE <<<</span>`);
+      loadQuestion(0);
+    }
+
+    // ================= EVENT LISTENERS =================
+    dom.terminalForm.addEventListener("submit", handleCommandSubmit);
+    dom.btnHint1.addEventListener("click", revealHint1);
+    dom.btnHint2.addEventListener("click", revealHint2);
+
+    dom.btnClearTerminal.addEventListener("click", () => {
+      dom.terminalOutput.innerHTML = "";
+      dom.commandInput.focus();
+    });
+
+    dom.btnNextLevel.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        loadQuestion(state.currentIndex);
+      } else {
+        showVictoryScreen();
+      }
+    });
+
+    dom.btnRestartGame.addEventListener("click", restartSimulation);
+
+    // Historial con flechas arriba/abajo en el prompt
+    dom.commandInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") {
+        if (state.historyPointer > 0) {
+          state.historyPointer -= 1;
+          dom.commandInput.value = state.commandHistory[state.historyPointer];
+        }
+        e.preventDefault();
+      } else if (e.key === "ArrowDown") {
+        if (state.historyPointer < state.commandHistory.length - 1) {
+          state.historyPointer += 1;
+          dom.commandInput.value = state.commandHistory[state.historyPointer];
+        } else {
+          state.historyPointer = state.commandHistory.length;
+          dom.commandInput.value = "";
+        }
+        e.preventDefault();
+      }
+    });
+
+    // Botón para ocultar/mostrar el meme flotante
+    let memeVisible = true;
+    dom.toggleMemeBtn.addEventListener("click", () => {
+      memeVisible = !memeVisible;
+      dom.memeOverlay.style.display = memeVisible ? "block" : "none";
+      dom.memeBtnLabel.textContent = memeVisible ? "Ocultar Meme" : "Mostrar Meme";
+    });
+
+    // ================= MOTOR DE ANIMACIÓN CONTINUA DEL MEME =================
+    // La brujita con gorra "3" recorre toda la pantalla en ondas suaves rebotando en los bordes,
+    // y el pollito amarillo con camiseta "5" sigue su trayectoria con un pequeño retardo elástico.
+    (function initMemeAnimation() {
+      const witchEl = document.getElementById("witch-actor");
+      const chickEl = document.getElementById("chick-actor");
+
+      // Historial de posiciones de la brujita para que el pollito la persiga exactamente por su estela
+      const trail = [];
+      const TRAIL_DELAY = 26; // Fotogramas de distancia detrás de la brujita
+
+      let posX = 80;
+      let posY = 140;
+      let vx = 2.4; // Velocidad horizontal
+      let vy = 1.35; // Velocidad vertical
+      let time = 0;
+
+      function animateMeme() {
+        if (memeVisible) {
+          time += 0.035;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const wWidth = witchEl.offsetWidth || 120;
+          const wHeight = witchEl.offsetHeight || 100;
+
+          // Movimiento base + ondulación sinusoidal de vuelo en escoba
+          posX += vx;
+          posY += vy + Math.sin(time) * 1.4;
+
+          // Rebote suave en los bordes horizontales de la ventana
+          if (posX + wWidth >= vw - 10) {
+            posX = vw - wWidth - 10;
+            vx = -Math.abs(vx);
+          } else if (posX <= 10) {
+            posX = 10;
+            vx = Math.abs(vx);
+          }
+
+          // Rebote suave en los bordes verticales de la ventana
+          if (posY + wHeight >= vh - 10) {
+            posY = vh - wHeight - 10;
+            vy = -Math.abs(vy);
+          } else if (posY <= 55) {
+            posY = 55;
+            vy = Math.abs(vy);
+          }
+
+          const facingLeft = vx < 0;
+
+          // Guardar punto actual en la estela
+          trail.push({ x: posX, y: posY, facingLeft });
+          if (trail.length > TRAIL_DELAY + 5) {
+            trail.shift();
+          }
+
+          // Transformación de la brujita (volteo horizontal según dirección)
+          const witchScaleX = facingLeft ? -1 : 1;
+          witchEl.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0) scaleX(${witchScaleX})`;
+
+          // El pollito toma la posición retrasada de la estela de la brujita
+          const target = trail[0] || { x: posX - 60, y: posY + 15, facingLeft };
+          const chickScaleX = target.facingLeft ? -1 : 1;
+          // Desplazamiento relativo para quedar justo detrás de las cerdas de la escoba
+          const offsetX = target.facingLeft ? 48 : -20;
+          const offsetY = 22;
+          chickEl.style.transform = `translate3d(${(target.x + offsetX).toFixed(1)}px, ${(target.y + offsetY).toFixed(1)}px, 0) scaleX(${chickScaleX})`;
+        }
+
+        requestAnimationFrame(animateMeme);
+      }
+
+      window.addEventListener("load", () => {
+        loadQuestion(0);
+        requestAnimationFrame(animateMeme);
+      });
+    })();
+  </script>
+</body>
+</html>
