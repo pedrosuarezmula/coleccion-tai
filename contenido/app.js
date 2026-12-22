@@ -68,6 +68,30 @@ function avisoMovil(PLAN,AVISOS,SIN_ANKI,AHORA,PAUSA,PRUEBA){
   if(!AVISOS.length)return {aviso:"",dentro:true,motivo:"No hay frases de aviso en la app."};
   return {aviso:azar(),dentro:true,motivo:"Son las "+ahora+": dentro de la franja "+dentro+"."};
 }
+function tarjetaNFC(PLAN,SIN_ANKI,AHORA){
+  var G=function(n){var v=(typeof global==="function")?global(n):"";return (v===undefined||v===null||String(v).charAt(0)==="%")?"":String(v);};
+  var SG=function(n,v){if(typeof setGlobal==="function")setGlobal(n,v);};
+  var p=function(n){return (n<10?"0":"")+n;};
+  var hoy=AHORA.getFullYear()+"-"+p(AHORA.getMonth()+1)+"-"+p(AHORA.getDate());
+  var dur=function(min){return min<1?"menos de 1 min":min<60?min+" min":Math.floor(min/60)+" h "+(min%60)+" min";};
+  var pausado=G("AVISOPAUSA")===hoy;
+  var porTarjeta=G("ESTUDIANDO")==="si"&&G("ESTFECHA")===hoy;
+  var enHorario=avisoMovil(PLAN,["x"],SIN_ANKI,AHORA,"",false).dentro;
+  if(!pausado&&(porTarjeta||enHorario)){
+    var desde=G("MOVILDESDE");
+    if(desde&&G("MOVILFECHA")===hoy)SG("MOVILSEG",String(+(G("MOVILSEG")||0)+Math.max(0,Math.round((AHORA.getTime()-(+desde))/1000))));
+    SG("MOVILDESDE","");SG("AVISOPAUSA",hoy);SG("ESTUDIANDO","no");
+    var ini=+G("ESTINICIO")||0;
+    var veces=G("MOVILFECHA")===hoy?(+G("MOVILVECES")||0):0,seg=G("MOVILFECHA")===hoy?(+G("MOVILSEG")||0):0;
+    var t="Sesión de estudio terminada.";
+    if(porTarjeta&&ini)t+="\nHas estudiado "+dur(Math.round((AHORA.getTime()-ini)/60000))+".";
+    t+="\nHoy, estudiando, has cogido el móvil "+veces+(veces===1?" vez":" veces")+" y lo has usado "+dur(Math.floor(seg/60))+".";
+    t+="\n\nAvisos parados hasta que vuelvas a pasar la tarjeta.";
+    return {accion:"parar",texto:t};
+  }
+  SG("AVISOPAUSA","");SG("ESTUDIANDO","si");SG("ESTFECHA",hoy);SG("ESTINICIO",String(AHORA.getTime()));
+  return {accion:"empezar",texto:"Sesión de estudio iniciada. ¡A por ello!"};
+}
 function contarUso(DENTRO,AHORA){
   var G=function(n){var v=(typeof global==="function")?global(n):"";return (v===undefined||v===null||String(v).charAt(0)==="%")?"":String(v);};
   var SG=function(n,v){if(typeof setGlobal==="function")setGlobal(n,v);};
@@ -190,6 +214,7 @@ function sanitize(st){
   if(st.av&&typeof st.av==="object"&&Array.isArray(st.av.frases))n.av={frases:Ls(st.av.frases),sinAnki:st.av.sinAnki!==false,prueba:!!st.av.prueba};
   if(typeof st.copied==="string")n.copied=st.copied;
   if(typeof st.copiedAv==="string")n.copiedAv=st.copiedAv;
+  if(typeof st.copiedNfc==="string")n.copiedNfc=st.copiedNfc;
   return n;
 }
 function note(t){$("saveNote").textContent=t;}
@@ -272,7 +297,7 @@ function renderTk(){if(!$("msg"))return;
   if(!S.copied){w.hidden=false;w.textContent="Todavía no has copiado el script. Cópialo y pégalo en Tasker.";}
   else if(S.copied!==hash(sc)){w.hidden=false;w.textContent="Has cambiado el plan, la fecha o los textos desde la última vez que copiaste el script. Vuelve a copiarlo y pégalo en Tasker.";}
   else w.hidden=true;
-  renderTg();renderAv();
+  renderTg();renderAv();renderNfc();
 }
 function tasker(){
   return "/* Plan TAI · mensaje diario para Tasker */\n/* Deja las variables en minúsculas (mensaje, mensaje_json) para usarlas en las acciones siguientes. */\nvar EXAMEN = \""+S.exam+"\";\nvar PLAN = "+JSON.stringify(P())+";\nvar TEXTOS = "+JSON.stringify(T())+";\n"+fraseDelDia.toString()+"\n"+whatsappHoy.toString()+"\n"+resumenUso.toString()+"\n"+construirMensaje.toString()+"\nvar WA = whatsappHoy(new Date());\nvar mensaje = construirMensaje(PLAN, TEXTOS, EXAMEN, new Date(), WA ? [[WA, \"Leer el grupo de WhatsApp de la oposición\"]] : [], resumenUso(PLAN, new Date()));\nvar mensaje_json = JSON.stringify(mensaje);\n";
@@ -337,7 +362,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cm").hidden)clo
 async function copy(txt,okId){const ok=await copyText(txt);if(ok){$(okId).textContent="Copiado";setTimeout(()=>{$(okId).textContent="";},3000);}else openCopy("Copiar a mano",txt,"plan-tai.txt",document.activeElement);}
 on("copyMsg","click",()=>copy($("msg").textContent,"copyMsgOk"));
 on("copyTk","click",e=>{const sc=tasker();S.copied=hash(sc);save();renderTk();openCopy("Script de la mañana (tarea Plan TAI)",sc,"plan-tai-manana.txt",e.currentTarget);});
-function avScript(){const a=AV();return "/* Plan TAI · avisos al desbloquear el móvil en horario de estudio */\n/* Crea las variables mostrar (si/no), aviso, ventana (aviso + contador), motivo y hoy para las acciones siguientes. */\nvar PLAN = "+JSON.stringify(P())+";\nvar AVISOS = "+JSON.stringify(a.frases)+";\nvar SIN_ANKI = "+(a.sinAnki?"true":"false")+";\n"+whatsappHoy.toString()+"\n"+avisoMovil.toString()+"\n"+contarUso.toString()+"\nvar PRUEBA = "+(a.prueba?"true":"false")+";\nvar hoy = (function(){ var d = new Date(), p = function(n){ return (n < 10 ? \"0\" : \"\") + n; }; return d.getFullYear() + \"-\" + p(d.getMonth() + 1) + \"-\" + p(d.getDate()); })();\nvar PAUSADO = (typeof global === \"function\") && global(\"AVISOPAUSA\") === hoy;\nvar R = PAUSADO ? {aviso: \"\", dentro: false, motivo: \"Avisos pausados hasta mañana (has pulsado He finalizado por ahora).\"} : avisoMovil(PLAN, AVISOS, SIN_ANKI, new Date(), whatsappHoy(new Date()), PRUEBA);\nvar USO = contarUso(R.dentro, new Date());\nvar aviso = R.aviso;\nvar motivo = R.motivo;\nvar ventana = aviso ? aviso + (USO ? \"\\n\\n\" + USO : \"\") : \"\";\nvar mostrar = aviso ? \"si\" : \"no\";\n";}
+function avScript(){const a=AV();return "/* Plan TAI · avisos al desbloquear el móvil en horario de estudio */\n/* Crea las variables mostrar (si/no), aviso, ventana (aviso + contador), motivo y hoy para las acciones siguientes. */\nvar PLAN = "+JSON.stringify(P())+";\nvar AVISOS = "+JSON.stringify(a.frases)+";\nvar SIN_ANKI = "+(a.sinAnki?"true":"false")+";\n"+whatsappHoy.toString()+"\n"+avisoMovil.toString()+"\n"+contarUso.toString()+"\nvar PRUEBA = "+(a.prueba?"true":"false")+";\nvar hoy = (function(){ var d = new Date(), p = function(n){ return (n < 10 ? \"0\" : \"\") + n; }; return d.getFullYear() + \"-\" + p(d.getMonth() + 1) + \"-\" + p(d.getDate()); })();\nvar PAUSADO = (typeof global === \"function\") && global(\"AVISOPAUSA\") === hoy;\nvar NFC = (typeof global === \"function\") && global(\"ESTUDIANDO\") === \"si\" && global(\"ESTFECHA\") === hoy;\nvar R = PAUSADO ? {aviso: \"\", dentro: false, motivo: \"Avisos parados (He finalizado por ahora o tarjeta NFC).\"} : avisoMovil(PLAN, AVISOS, SIN_ANKI, new Date(), whatsappHoy(new Date()), PRUEBA || NFC);\nif (NFC && !PAUSADO && !PRUEBA) R.motivo = \"Sesión de estudio iniciada con la tarjeta NFC.\";\nvar USO = contarUso(R.dentro, new Date());\nvar aviso = R.aviso;\nvar motivo = R.motivo;\nvar ventana = aviso ? aviso + (USO ? \"\\n\\n\" + USO : \"\") : \"\";\nvar mostrar = aviso ? \"si\" : \"no\";\n";}
 function fillAv(){if(!$("avFr"))return;const a=AV();$("avFr").value=a.frases.join("\n");$("avAnki").checked=!!a.sinAnki;$("avPr").checked=!!a.prueba;}
 function renderAv(){
   const w=$("avWarn"),h=hash(avScript()),a0=AV();
@@ -354,6 +379,9 @@ function waScript(){return "/* Plan TAI · guarda a qué hora leer mañana el Wh
 on("copyWa","click",e=>{openCopy("Script de la noche (tarea WhatsApp mañana)",waScript(),"plan-tai-whatsapp.txt",e.currentTarget);});
 function offScript(){return "/* Plan TAI · suma el tiempo de uso del móvil al apagar la pantalla */\nfunction g(n){ var v = global(n); return (v === undefined || v === null || String(v).charAt(0) === \"%\") ? \"\" : String(v); }\nvar p = function(n){ return (n < 10 ? \"0\" : \"\") + n; };\nvar d = new Date();\nvar hoyK = d.getFullYear() + \"-\" + p(d.getMonth() + 1) + \"-\" + p(d.getDate());\nvar desde = g(\"MOVILDESDE\");\nif (desde) {\n  if (g(\"MOVILFECHA\") === hoyK) {\n    var s = +(g(\"MOVILSEG\") || 0) + Math.max(0, Math.round((d.getTime() - (+desde)) / 1000));\n    setGlobal(\"MOVILSEG\", String(s));\n  }\n  setGlobal(\"MOVILDESDE\", \"\");\n}\n";}
 on("copyOff","click",e=>openCopy("Script de pantalla apagada (tarea Uso móvil)",offScript(),"plan-tai-pantalla-apagada.txt",e.currentTarget));
+function nfcScript(){const a=AV();return "/* Plan TAI · tarjeta NFC: empieza o termina la sesión de estudio */\n/* Crea las variables accion (empezar/parar) y nfc_texto para las acciones siguientes. */\nvar PLAN = "+JSON.stringify(P())+";\nvar SIN_ANKI = "+(a.sinAnki?"true":"false")+";\n"+avisoMovil.toString()+"\n"+tarjetaNFC.toString()+"\nvar T = tarjetaNFC(PLAN, SIN_ANKI, new Date());\nvar accion = T.accion;\nvar nfc_texto = T.texto;\n";}
+function renderNfc(){const w=$("nfcWarn");if(!w)return;if(S.copiedNfc&&S.copiedNfc!==hash(nfcScript())){w.hidden=false;w.textContent="Has cambiado el plan. Vuelve a copiar el script de la tarjeta NFC y pégalo en Tasker.";}else w.hidden=true;}
+on("copyNfc","click",e=>{const sc=nfcScript();S.copiedNfc=hash(sc);save();renderNfc();openCopy("Script de la tarjeta NFC (tarea Tarjeta estudio)",sc,"plan-tai-nfc.txt",e.currentTarget);});
 function hash(t){let h=0;for(let i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))|0;}return String(h);}
 function lines(v){return v.split("\n").map(x=>x.trim()).filter(Boolean);}
 function fillTxt(){if(!$("tSal"))return;const t=T();$("tSal").value=t.saludo;$("tLXV").value=t.lxv.join("\n");$("tMJ").value=t.mj.join("\n");$("tSAB").value=t.sab.join("\n");$("tDes").value=t.descanso.join("\n");$("tCie").value=t.cierre;}

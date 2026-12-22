@@ -3,199 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colección TAI · Gamificación de oposiciones</title>
-<meta name="description" content="Aventuras, escape rooms y herramientas de estudio para las oposiciones TAI y GSI de la AGE.">
+<title>Plan TAI</title>
+<meta name="claude:search" content="Aplicación personal de estudio para oposiciones TAI: cuenta atrás hasta el examen, calendario día a día del plan intensivo y bloques del temario que se marcan como pendientes, estudiados o repasados. Incluye un gráfico de avance y un generador de script para Tasker que envía cada mañana el mensaje con las tareas del día por notificación o Telegram. Parecido a un planificador de estudio o tracker de oposiciones. Las tareas de cada día, los bloques, los textos del mensaje y los avisos al coger el móvil se pueden editar desde la propia página. El progreso se guarda en el dispositivo y se puede exportar e importar como archivo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <style>
-  :root{
-    --leather:#1c140d; --leather2:#2a1d12;
-    --parch:#efe2c4; --parch-dark:#d9c49a;
-    --ink:#2b1d10; --ink-soft:#5b4630;
-    --gold:#c9a24a; --gold-light:#e8cd86;
-    --radius:10px;
-  }
-  *{padding-top:10px;
-    box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0; color:var(--parch);
-    font-family:"EB Garamond", Georgia, serif; font-size:18px; line-height:1.5;
-    background:
-      radial-gradient(ellipse at top, #3a2817 0%, transparent 60%),
-      radial-gradient(ellipse at bottom, #2b1c0f 0%, transparent 70%),
-      var(--leather);
-    min-height:100vh;
-  }
-  a{color:inherit}
-  .wrap{max-width:1180px; margin:0 auto; padding:0 24px}
-
-  /* Cabecera */
-  header{padding:64px 0 36px; text-align:center}
-  .kicker{font-family:Cinzel,serif; letter-spacing:.3em; font-size:.8rem; color:var(--gold); text-transform:uppercase}
-  h1{
-    font-family:Cinzel,serif; font-weight:800; margin:.3em 0 .2em;
-    font-size:clamp(2.2rem, 6vw, 4rem); line-height:1.05;
-    background:linear-gradient(180deg,var(--gold-light),var(--gold) 60%,#8c6a24);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 2px 0 rgba(0,0,0,.25);
-  }
-  .lead{max-width:640px; margin:0 auto; color:#d8c9a8; font-size:1.15rem}
-  nav.jump{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px}
-  nav.jump a{
-    text-decoration:none; font-family:Cinzel,serif; font-size:.85rem; letter-spacing:.08em;
-    padding:8px 16px; border:1px solid rgba(201,162,74,.5); border-radius:999px; color:var(--gold-light);
-    transition:background .2s, color .2s;
-  }
-  nav.jump a:hover{background:var(--gold); color:var(--leather)}
-  nav.jump a.destacado{background:var(--gold); color:var(--leather); font-weight:600}
-  nav.jump a.destacado:hover{background:var(--gold-light)}
-
-  /* Secciones */
-  section{padding:36px 0}
-  .sec-head{display:flex; align-items:center; gap:16px; margin-bottom:22px}
-  .sec-head h2{font-family:Cinzel,serif; font-weight:600; color:var(--gold-light); margin:0; font-size:1.6rem; white-space:nowrap}
-  .sec-head::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,rgba(201,162,74,.6),transparent)}
-  .sec-note{color:#bfae8b; margin:-10px 0 22px; font-style:italic}
-
-  /* Sagas */
-  .sagas{display:grid; grid-template-columns:repeat(2,1fr); gap:28px}
-  @media (max-width:760px){ .sagas{grid-template-columns:1fr} }
-  .saga{
-    display:flex; flex-direction:column; text-decoration:none; color:var(--ink);
-    background:var(--parch); border-radius:var(--radius); overflow:hidden;
-    box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.08);
-    transition:transform .25s, box-shadow .25s;
-  }
-  .saga:hover,.saga:focus-visible{transform:translateY(-4px); box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 2px var(--gold)}
-  .saga img{width:100%; aspect-ratio:3/2; object-fit:cover; display:block; border-bottom:3px solid var(--gold)}
-  .saga .body{padding:16px 20px 20px; display:flex; flex-direction:column; gap:6px; flex:1;
-    background:linear-gradient(180deg,var(--parch),var(--parch-dark))}
-  .saga h3{font-family:Cinzel,serif; margin:0; font-size:1.25rem; line-height:1.2}
-  .badges{display:flex; gap:8px; flex-wrap:wrap}
-  .badge{font-size:.78rem; padding:2px 10px; border-radius:999px; background:var(--ink); color:var(--gold-light); font-family:Cinzel,serif; letter-spacing:.04em}
-  .badge.alt{background:transparent; color:var(--ink-soft); border:1px solid var(--ink-soft)}
-  .saga p{margin:4px 0 0; color:var(--ink-soft); font-size:1rem}
-  .go{margin-top:auto; padding-top:10px; font-family:Cinzel,serif; font-weight:600; font-size:.9rem; color:#7a5a1c}
-
-  /* Listas */
-  .list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px}
-  .item{
-    display:flex; gap:14px; align-items:flex-start; text-decoration:none;
-    padding:18px 20px; border-radius:var(--radius);
-    background:rgba(239,226,196,.06); border:1px solid rgba(201,162,74,.28);
-    transition:background .2s, border-color .2s, transform .2s;
-  }
-  .item:hover,.item:focus-visible{background:rgba(239,226,196,.12); border-color:var(--gold); transform:translateY(-2px)}
-  .icon{flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-size:1.35rem;
-    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, #7a5a1c)}
-  .item h3{margin:0 0 2px; font-family:Cinzel,serif; font-size:1.05rem; color:var(--gold-light); line-height:1.25}
-  .item p{margin:0; color:#cdbd9b; font-size:.98rem}
-
-
-  footer{padding:40px 0 56px; text-align:center; color:#8f7f60; font-size:.9rem}
-  @media (prefers-reduced-motion:reduce){ *{transition:none!important; scroll-behavior:auto!important} }
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5350,#b9aaa4);--paper:light-dark(#fff6f2,#271d19);--line:light-dark(#efc9bf,#3d2f2a);--teal:light-dark(#0d7680,#4fb3bc);--tealsoft:light-dark(#a9d8db,#2d5a5e);--claret:light-dark(#990f3d,#e0688f);--onteal:light-dark(#fff,#0d1a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h2{font-size:26px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:0 10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.small{font-size:13px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="wrap">
-  <div class="kicker">Oposiciones AGE · TAI &amp; GSI</div>
-  <h1>Colección TAI</h1>
-  <p class="lead">Cuatro sagas legendarias, escape rooms y herramientas para llevar el estudio al día. Elige tu aventura.</p>
-  <nav class="jump" aria-label="Secciones">
-    <a href="#sagas">Sagas</a>
-    <a href="#retos">Más retos</a>
-    <a href="#herramientas">Herramientas</a>
-    <a class="destacado" href="contenido/Plan%20TAI.html">Plan TAI</a>
-  </nav>
+<style>
+.hero{background:var(--teal);color:var(--onteal)}
+.hero .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px;padding-block:28px 30px;align-items:end}
+.big{font-size:clamp(84px,16vw,168px);font-weight:800;line-height:.9;letter-spacing:-.03em}
+.hero h1{font-size:clamp(32px,5vw,48px)}
+.hero label{display:block;font-size:14px;margin:14px 0 6px}
+.hero input{background:transparent;border-color:currentColor;color:inherit}
+.pill{display:inline-block;font-size:13px;font-weight:600;border:1.5px solid currentColor;border-radius:99px;padding:2px 10px}
+.meter{height:12px;border-radius:99px;background:rgb(255 255 255 / .25);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:currentColor}
+.sync{margin-top:12px;background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px}.sync p{margin:0}.sync .row{margin-top:10px}.sync button{border-color:var(--ink);color:var(--ink)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p style="margin:0 0 6px;font-weight:600">Oposiciones TAI · examen el <span id="exLabel"></span></p>
+      <div class="big"><span id="days">–</span></div>
+      <h1>días para el examen</h1>
+    </div>
+    <div>
+      <span class="pill">Fecha provisional, pendiente del BOE</span>
+      <label for="exam">Cambiar la fecha cuando salga en el BOE</label>
+      <input id="exam" type="date" value="2027-04-24">
+      <p style="margin:18px 0 0;font-weight:600">Plan intensivo, 14 dic – 15 ene: <span id="planPct"></span></p>
+      <div class="meter"><i id="planBar" style="width:0"></i></div>
+      <p style="margin:14px 0 0"><a href="tasker.html" style="color:inherit;font-weight:600">Mensaje de cada mañana, Tasker y Telegram →</a></p>
+      <p class="small" style="color:inherit;opacity:.85;margin:6px 0 0" id="saveNote">Guardado solo en este dispositivo</p>
+    </div>
+  </div>
 </header>
 
+<style>
+main.wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:34px;padding-block:30px 10px}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.nav{display:flex;gap:8px}
+.nav button{width:44px;padding:0}
+.tasks{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.tasks li{border-bottom:1px solid var(--line)}
+.tasks label{display:grid;grid-template-columns:28px 112px 1fr;gap:10px;padding:12px 0;cursor:pointer;align-items:start}
+.tasks input{width:24px;height:24px;min-height:0;margin:2px 0 0;accent-color:var(--teal)}
+.tasks .h{font-weight:800;font-size:14px;padding-top:2px;font-variant-numeric:tabular-nums}
+.tasks .done .t{text-decoration:line-through;color:var(--mute)}
+@media(max-width:480px){.tasks label{grid-template-columns:28px 1fr}.tasks .h{grid-column:2}.tasks .t{grid-column:2}}
+.rest{background:var(--paper);border-radius:12px;padding:18px;font-size:18px}
+.quote{margin:16px 0 0;padding:14px 16px;background:var(--paper);border-radius:12px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:22px}
+.cal .wd{font-size:12px;font-weight:600;color:var(--mute);text-align:center}
+.cal button{min-height:46px;padding:4px 0;border:1.5px solid transparent;background:var(--paper);border-radius:8px;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cal button small{font-size:10px;font-weight:400;color:var(--mute)}
+.cal .off{opacity:.45}
+.cal .full{background:var(--teal);color:var(--onteal)}.cal .full small{color:inherit}
+.cal .part{background:var(--tealsoft)}
+.cal .sel{border-color:var(--ink)}
+.cal .today{box-shadow:inset 0 -4px 0 var(--claret)}
+.ed{border-top:2px solid var(--ink);padding-top:10px}
+.er{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;margin-bottom:8px;align-items:start}
+.er textarea{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:9px 10px;resize:vertical;color:inherit}
+@media(max-width:480px){.er{grid-template-columns:1fr 44px}.er textarea{grid-column:1/2}}
+.xb{border:0;padding:0;font-size:22px;color:var(--mute)}
+.pri{background:var(--teal)!important;border-color:var(--teal)!important;color:var(--onteal)!important}
+.edrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
 <main class="wrap">
-
-  <section id="sagas">
-    <div class="sec-head"><h2>Las cuatro sagas</h2></div>
-    <p class="sec-note">Son aventuras grandes (40–96 MB): la primera vez pueden tardar un poco en cargar.</p>
-    <div class="sagas">
-      <a class="saga" href="contenido/TAI_Aventura_PIRATA__nivel%203_Grumete.html">
-        <img src="assets/pirata.jpg" alt="Portada de TAI Aventura Pirata" loading="lazy">
-        <div class="body">
-          <h3>TAI Aventura Pirata</h3>
-          <div class="badges"><span class="badge">Nivel 3 · Grumete</span><span class="badge alt">≈ 83 MB</span></div>
-          <p>Del Norte INAP al Kraken de las profundidades: el temario TAI a bordo de un barco pirata.</p>
-          <span class="go">Zarpar →</span>
-        </div>
-      </a>
-      <a class="saga" href="contenido/GSI_Aventura_VIKINGA.html">
-        <img src="assets/vikinga.jpg" alt="Portada de GSI Aventura Vikinga" loading="lazy">
-        <div class="body">
-          <h3>GSI Aventura Vikinga</h3>
-          <div class="badges"><span class="badge">Saga nórdica</span><span class="badge alt">≈ 96 MB</span></div>
-          <p>Odín, valquirias y drakkars para preparar el cuerpo GSI.</p>
-          <span class="go">Rumbo al Valhalla →</span>
-        </div>
-      </a>
-      <a class="saga" href="contenido/TAI_NECRONOMICON__nivel%202_Pirata.html">
-        <img src="assets/necronomicon.jpg" alt="Portada de TAI Necronomicon" loading="lazy">
-        <div class="body">
-          <h3>TAI Necronomicon</h3>
-          <div class="badges"><span class="badge">Nivel 2 · Pirata</span><span class="badge alt">≈ 63 MB</span></div>
-          <p>Estudios ocultos, mitos de Cthulhu y la biblioteca de Miskatonic.</p>
-          <span class="go">Abrir el libro →</span>
-        </div>
-      </a>
-      <a class="saga" href="contenido/TAI_WARHAMMER_La%20Era%20Oscura%20de%20la%20Tecnologia__nivel%203_ULTRAKILL.html">
-        <img src="assets/warhammer.jpg" alt="Portada de TAI Warhammer" loading="lazy">
-        <div class="body">
-          <h3>TAI Warhammer</h3>
-          <div class="badges"><span class="badge">Nivel 3 · ULTRAKILL</span><span class="badge alt">≈ 40 MB</span></div>
-          <p>La Era Oscura de la Tecnología, a través del Imperium.</p>
-          <span class="go">Entrar en batalla →</span>
-        </div>
-      </a>
+<section aria-labelledby="hoyT">
+  <div class="dayhead">
+    <div>
+      <p class="small" style="margin:0" id="dayKind"></p>
+      <h2 id="hoyT">Hoy</h2>
     </div>
-  </section>
-
-  <section id="retos">
-    <div class="sec-head"><h2>Más retos</h2></div>
-    <div class="list">
-      <a class="item" href="contenido/MORE/Grimorio_Pirata_TAI.html">
-        <span class="icon" aria-hidden="true">📜</span>
-        <div><h3>Grimorio Pirata TAI</h3><p>El libro de consulta de la saga pirata.</p></div>
-      </a>
-      <a class="item" href="contenido/MORE/escape_room_tai_age_simulador_de_firewalls.html">
-        <span class="icon" aria-hidden="true">🛡️</span>
-        <div><h3>Escape Room · Firewalls</h3><p>Entrenamiento avanzado de cortafuegos para TAI-AGE.</p></div>
-      </a>
-      <a class="item" href="contenido/MORE/escape_room_jur_dico_age_ep_grafe_04.html">
-        <span class="icon" aria-hidden="true">⚖️</span>
-        <div><h3>Escape Room Jurídico · Epígrafe 04</h3><p>TREBEP, Ley 19/2013 y Agenda 2030.</p></div>
-      </a>
-      <a class="item" href="contenido/leyes.html">
-        <span class="icon" aria-hidden="true">📕</span>
-        <div><h3>Leyes · Las túnicas negras de Ulferkan</h3><p>La aventura de la legislación. Archivo grande (≈ 93 MB): puede tardar en cargar.</p></div>
-      </a>
+    <div class="nav">
+      <button id="prev" aria-label="Día anterior">‹</button>
+      <button id="goToday">Hoy</button>
+      <button id="next" aria-label="Día siguiente">›</button>
     </div>
-  </section>
+  </div>
+  <div id="dayBody"></div>
+  <div class="cal" id="cal" aria-label="Calendario del plan"></div>
+  <div class="legend small">
+    <span style="--c:var(--teal)">Día completado</span>
+    <span style="--c:var(--tealsoft)">A medias</span>
+    <span style="--c:var(--paper)">Pendiente o descanso</span>
+    <span style="--c:var(--claret)">Hoy (raya)</span>
+  </div>
+</section>
 
-  <section id="herramientas">
-    <div class="sec-head"><h2>Herramientas de estudio</h2></div>
-    <div class="list">
-      <a class="item" href="contenido/0_Seguimiento%20de%20clases%20TAI%20v2.html">
-        <span class="icon" aria-hidden="true">🧭</span>
-        <div><h3>Seguimiento de clases TAI</h3><p>La travesía del capitán Juanito: marca lo visto, lo sabido y lo que toca repasar.</p></div>
-      </a>
-      <a class="item" href="contenido/Plan%20TAI.html">
-        <span class="icon" aria-hidden="true">🗓️</span>
-        <div><h3>Plan TAI</h3><p>Calendario del plan intensivo, bloques del temario y cuenta atrás al examen.</p></div>
-      </a>
-    </div>
-  </section>
-
-
+<style>
+.stack3{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--paper);margin:14px 0 6px}
+.stack3 i{display:block;height:100%}
+.blk{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--ink)}
+.blk li{display:grid;grid-template-columns:62px 1fr auto 44px 44px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.blk .d{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.blk .late .d{color:var(--claret)}
+.blk .n{font-weight:600;line-height:1.25}
+.blk .s{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.st{min-width:104px;font-size:13px;padding:0 10px;border-width:1.5px}
+.st[data-v="1"]{background:var(--tealsoft);border-color:var(--tealsoft)}
+.st[data-v="2"]{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
+.del{border:0;padding:0;font-size:22px;color:var(--mute)}
+@media(max-width:480px){.blk li{grid-template-columns:54px 1fr 44px 44px}.blk .st{grid-column:2;justify-self:start}}
+.blk li.bed{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.bed label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.bed .edrow{grid-column:1/-1;margin-top:0}
+.edb{border:0;padding:0;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.addf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:16px;padding:14px;background:var(--paper);border-radius:12px}
+.addf label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.addf button{align-self:end;background:var(--ink);color:var(--bg)}
+.undo{display:none;margin-top:10px;align-items:center;gap:12px;font-size:14px}
+</style>
+<section aria-labelledby="blkT">
+  <h2 id="blkT">Bloques del temario</h2>
+  <p style="margin:8px 0 0" id="blkSum"></p>
+  <div class="stack3" id="stack" role="img" aria-label="Avance de los bloques"></div>
+  <div class="legend small">
+    <span style="--c:var(--teal)">Repasado</span>
+    <span style="--c:var(--tealsoft)">Estudiado</span>
+    <span style="--c:var(--line)">Pendiente</span>
+  </div>
+  <p class="small" style="margin:10px 0 0">Toca el estado de un bloque para pasarlo de pendiente a estudiado y de estudiado a repasado. Con el lápiz cambias su nombre, documento o fecha.</p>
+  <ul class="blk" id="blocks"></ul>
+  <div class="undo" id="undo"><span id="undoTxt"></span><button id="undoBtn">Deshacer</button></div>
+  <form class="addf" id="addf">
+    <label>Bloque nuevo<input id="fName" required placeholder="Ej.: Supuesto práctico 007"></label>
+    <label>Documento o páginas<input id="fSrc" placeholder="Ej.: Cuaderno, págs. 1–20"></label>
+    <label>Fecha prevista<input id="fDue" type="date" required></label>
+    <button type="submit">Añadir bloque</button>
+  </form>
+</section>
 </main>
 
-<footer class="wrap">Colección TAI · Gamificación para las oposiciones de la AGE</footer>
+<style>
+.bk{max-width:1180px;margin:30px auto 0;padding:0 18px}
+.bk>div{background:var(--paper);border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.bk p{margin:4px 0 0;max-width:62ch}
+.bk .row{margin:0}
+.bk .pri{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
+.bk label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:10px;font-weight:600;cursor:pointer}
+.bk label.file:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.bk input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+#bkMsg{flex-basis:100%;margin:0;font-weight:600}
+#bkMsg:empty{display:none}
+</style>
+<section class="bk" aria-labelledby="bkT">
+  <div>
+    <div>
+      <h2 id="bkT" style="font-size:22px">Copia de seguridad</h2>
+      <p class="small">Tu progreso se guarda solo en este dispositivo. Exporta una copia de vez en cuando y, para pasarlo a otro dispositivo, impórtala allí.</p>
+    </div>
+    <div class="row">
+      <button class="pri" id="exp">Exportar progreso</button>
+      <label class="file">Importar progreso<input type="file" id="imp" accept=".json,application/json"></label>
+    </div>
+    <p id="bkMsg" role="status"></p>
+  </div>
+</section>
+
+<style>
+.cm{position:fixed;inset:0;background:rgb(0 0 0 / .55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.cm[hidden]{display:none}
+.cm>div{background:var(--bg);color:var(--ink);border-radius:14px;padding:18px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.cm textarea{flex:1;min-height:180px;width:100%;font:12px/1.45 ui-monospace,Menlo,monospace;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);resize:none}
+.cm .row{margin:0}
+</style>
+<div id="cm" class="cm" hidden role="dialog" aria-modal="true" aria-labelledby="cmT">
+  <div>
+    <h3 id="cmT" style="font-size:20px"></h3>
+    <p id="cmS" class="small" style="margin:0" role="status"></p>
+    <textarea id="cmX" readonly aria-label="Texto para copiar"></textarea>
+    <div class="row"><button id="cmSel" class="pri">Seleccionar todo</button><button id="cmDl">Descargar como archivo</button><button id="cmC">Cerrar</button></div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
 </body>
 </html>
