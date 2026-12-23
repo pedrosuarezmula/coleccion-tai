@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colección TAI</title>
+<style>
+  html,body{margin:0;height:100%;background:#1c140d;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#1c140d}
+  #cargando{position:fixed;inset:0;display:grid;place-items:center;color:#e8cd86;
+    font:600 18px/1.4 Georgia,"Times New Roman",serif;text-align:center;padding:24px}
+  #cargando small{display:block;font-weight:400;font-size:14px;color:#bfae8b;margin-top:6px}
+  #volver{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+    background:rgba(28,20,13,.92);color:#e8cd86;border:1px solid #c9a24a;text-decoration:none;
+    font:600 14px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.02em;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);transition:background .2s,color .2s}
+  #volver:hover,#volver:focus-visible{background:#c9a24a;color:#1c140d;outline:none}
+</style>
+</head>
+<body>
+<div id="cargando">Cargando la aventura…<small>Son archivos grandes: la primera vez puede tardar un poco.</small></div>
+<a id="volver" href="../index.html" title="Volver a Colección TAI" aria-label="Volver a Colección TAI">&larr; Colección TAI</a>
+<script>
+  // Solo se abren estas páginas (evita que el visor cargue cualquier dirección).
+  var PAGINAS = {
+    "pirata":       "TAI_Aventura_PIRATA__nivel 3_Grumete.html",
+    "vikinga":      "GSI_Aventura_VIKINGA.html",
+    "necronomicon": "TAI_NECRONOMICON__nivel 2_Pirata.html",
+    "warhammer":    "TAI_WARHAMMER_La Era Oscura de la Tecnologia__nivel 3_ULTRAKILL.html",
+    "leyes":        "leyes.html"
+  };
+  var id = new URLSearchParams(location.search).get("p");
+  var archivo = PAGINAS[id];
+  if (!archivo) {
+    location.replace("../index.html");
+  } else {
+    var f = document.createElement("iframe");
+    f.src = encodeURI(archivo) + location.hash;
+    f.allow = "fullscreen; autoplay; clipboard-read; clipboard-write";
+    f.allowFullscreen = true;
+    f.title = "Contenido";
+    f.addEventListener("load", function () {
+      var c = document.getElementById("cargando");
+      if (c) c.remove();
+      try { if (f.contentDocument && f.contentDocument.title) document.title = f.contentDocument.title; } catch (e) {}
+      try { f.focus(); } catch (e) {}
+    });
+    document.body.insertBefore(f, document.getElementById("volver"));
+  }
+</script>
+</body>
+</html>
