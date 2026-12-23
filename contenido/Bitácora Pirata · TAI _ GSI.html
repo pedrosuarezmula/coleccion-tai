@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bitácora Pirata · TAI / GSI</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+:root{--s1:#e9965a;--s2:#4a3566;--sea:#2a6a8c;--sea2:#17445f;--ship:#1b1210;--sail:#eadfbf;--moon:#fff1c9;--card:#f4e8c8;--ink:#38220e;--gold:#e0ab27;--so:.15;--pan:rgba(30,18,10,.72);--tx:#fff8e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#17304f;--s2:#060a18;--sea:#0f3049;--sea2:#06192a;--sail:#cfc29c;--card:#e8d8b0;--so:.9;--pan:rgba(8,12,26,.72)}}
+:root[data-theme="dark"]{--s1:#17304f;--s2:#060a18;--sea:#0f3049;--sea2:#06192a;--sail:#cfc29c;--card:#e8d8b0;--so:.9;--pan:rgba(8,12,26,.72)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--s2);color:var(--tx);font:1.02rem/1.55 Georgia,"Times New Roman",serif}
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--s2),var(--s1) 78%)}
+.scene>*{position:absolute}
+.moon{top:7%;left:10%;width:86px;height:86px;border-radius:50%;background:var(--moon);box-shadow:0 0 70px 24px rgba(255,236,180,.35)}
+.star{width:2px;height:2px;border-radius:50%;background:#fff;opacity:var(--so);animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.08}}
+.ship{right:3%;bottom:13%;width:min(80vw,580px);transform-origin:50% 92%;animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-10px)}}
+.lt{animation:fl 1.8s ease-in-out infinite alternate}
+@keyframes fl{to{opacity:.45}}
+.sea{left:0;right:0;bottom:0;height:12%;background:var(--sea2)}
+.wave{left:0;width:200%;animation:wv 16s linear infinite}
+.w1{bottom:10%;height:16%;color:var(--sea)}
+.w2{bottom:0;height:15%;color:var(--sea2);animation-duration:10s;animation-direction:reverse}
+@keyframes wv{to{transform:translateX(-50%)}}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 90px}
+h1{margin:.3em 0 .1em;text-align:center;font:400 clamp(2.4rem,8vw,4rem)/1 "Pirata One",Georgia,serif;color:var(--gold);text-shadow:0 3px 0 #000b,0 0 22px #0008}
+.sub{margin:0 0 18px;text-align:center;text-shadow:0 1px 4px #000}
+.panel{background:var(--pan);backdrop-filter:blur(6px);border:1px solid var(--gold);border-radius:10px 18px 10px 18px;padding:14px;margin-bottom:16px}
+#pt{margin:0 0 6px;font-weight:700}
+.bar{height:16px;border-radius:9px;background:#0008;overflow:hidden;border:1px solid var(--gold)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9a6a0b,#ffd54a);transition:width .5s}
+input{box-sizing:border-box;width:100%;margin:12px 0 10px;padding:11px 14px;border-radius:8px;border:2px solid var(--gold);background:#fff8e6;color:#38220e;font:inherit}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip,.act{min-height:40px;padding:4px 13px;border-radius:20px;border:1px solid var(--gold);background:#0007;color:var(--tx)}
+.chip.on{background:var(--gold);color:#2a1a05;font-weight:700}
+.act{background:#7a1612;border-color:#e8b44a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
+.card{background:var(--card);color:var(--ink);border:2px solid #6b4620;border-radius:6px 14px 8px 16px;box-shadow:0 7px 16px #000a;overflow:hidden}
+.card.done{border-color:#2e7d32;border-width:3px}
+.card.fl{animation:pop .9s}
+@keyframes pop{30%{transform:scale(1.04);box-shadow:0 0 28px 6px var(--gold)}}
+.hd{display:flex;gap:11px;align-items:center;width:100%;min-height:56px;padding:11px;text-align:left;background:none;border:0;color:inherit}
+.n{flex:none;min-width:42px;padding:0 8px;height:34px;border-radius:17px;background:var(--ink);color:var(--gold);display:grid;place-items:center;font:1.05rem "Pirata One",Georgia,serif}
+.hd b{display:block;line-height:1.25}
+.hd small{display:block;opacity:.8;line-height:1.3;margin-top:2px}
+.tg{margin-left:auto;transition:transform .25s}
+.open .tg{transform:rotate(90deg)}
+.bd{display:none;padding:2px 14px 14px;border-top:1px dashed #6b4620}
+.open .bd{display:block}
+.bd ul{margin:10px 0;padding-left:1.4em}
+.bd li{margin:.35em 0}
+.bd li::marker{content:"☠ ";color:#7a1612}
+.ok{width:100%;min-height:42px;border-radius:8px;border:2px solid #6b4620;background:var(--ink);color:var(--gold)}
+.done .ok{background:#2e7d32;color:#fff;border-color:#1b5e20}
+#nr{text-align:center;font-style:italic}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="scene" aria-hidden="true">
+<div class="moon"></div>
+<svg class="wave w1" viewBox="0 0 1600 80" preserveAspectRatio="none"><path fill="currentColor" d="M0 30Q100 0 200 30T400 30T600 30T800 30T1000 30T1200 30T1400 30T1600 30V80H0Z"/></svg>
+<svg class="ship" viewBox="0 0 440 290">
+<g fill="var(--ship)" stroke="var(--ship)" stroke-width="3">
+<path fill="none" d="M120 190V40M215 190V14M305 190V52"/>
+<path fill="none" stroke-width="1.2" d="M120 40L30 160M215 14L120 40M215 14L305 52M305 52L392 190"/>
+<path d="M392 190L436 162" fill="none" stroke-width="5"/>
+<path d="M30 190V160H95V190Z"/>
+<path d="M30 188C38 250 90 266 130 266H300C350 264 384 230 394 188Z"/></g>
+<g fill="var(--sail)" stroke="var(--ship)" stroke-width="2">
+<path d="M168 28Q215 46 262 28L258 108Q215 122 172 108Z"/>
+<path d="M150 120Q215 138 280 120L286 184Q215 198 144 184Z"/>
+<path d="M276 66Q305 78 334 66L332 128Q305 138 278 128Z"/>
+<path d="M88 80Q120 94 152 80L150 140Q120 152 90 140Z"/></g>
+<path d="M121 38h46v30h-46z" fill="#000"/>
+<circle cx="144" cy="49" r="7" fill="#fff"/><circle cx="141" cy="48" r="2" fill="#000"/><circle cx="147" cy="48" r="2" fill="#000"/>
+<path d="M131 58L157 66M157 58L131 66" stroke="#fff" stroke-width="2.5"/>
+<g class="lt" fill="#ffcf5a"><circle cx="60" cy="176" r="6"/><circle cx="170" cy="228" r="5"/><circle cx="215" cy="228" r="5"/><circle cx="260" cy="228" r="5"/><circle cx="305" cy="228" r="5"/></g>
+</svg>
+<div class="sea"></div>
+<svg class="wave w2" viewBox="0 0 1600 80" preserveAspectRatio="none"><path fill="currentColor" d="M0 30Q100 0 200 30T400 30T600 30T800 30T1000 30T1200 30T1400 30T1600 30V80H0Z"/></svg>
+</div>
+<main>
+<h1>Bitácora del Opositor Pirata</h1>
+<p class="sub">Los 35 audios de TAI / GSI en seis bloques. Abre cada audio, repasa los puntos clave y márcalo como estudiado.</p>
+<section class="panel">
+<p id="pt"></p><div class="bar"><i id="bar"></i></div>
+<input id="q" type="search" placeholder="Busca un puerto, ley, comando o protocolo…" aria-label="Buscar">
+<div class="row" id="ch"></div>
+<div class="row"><button class="act" id="rnd">Abordaje aleatorio</button><button class="act" id="tgl">Abrir todos</button><button class="act" id="rst">Reiniciar botín</button></div>
+</section>
+<div class="grid" id="g"></div>
+<p id="nr"></p>
+</main>
+<script>
+const B=["Arquitectura y SO","Redes","Ciberseguridad y CPD","Desarrollo y BD","Accesibilidad y NTI","Legislación"];
+const D=[
+[0,"00A","Arquitectura interna del computador","Ciclo de instrucción, RAID, UEFI y Secure Boot","Von Neumann: cuello de botella por bus compartido|Harvard: buses separados|RAID 5: paridad distribuida, mín. 3 discos, tolera 1 fallo|RAID 6: doble paridad, mín. 4 discos, tolera 2 fallos|UEFI Secure Boot verifica la firma del gestor de arranque"],
+[0,"00B","La arquitectura física del mundo digital","Jerarquía de memoria, ACID vs CAP, APT","Caché L1: la más rápida y cercana al núcleo|RAID 5 calcula la paridad distribuida con XOR|NoSQL sacrifica ACID por velocidad y escalabilidad|APT busca persistencia y movimiento lateral silencioso"],
+[0,"14","De Von Neumann a la computación paralela","Harvard modificada, Flynn y Tanenbaum","Harvard modificada: Harvard dentro del chip (L1), Von Neumann fuera (RAM)|Flynn: SISD, SIMD, MISD, MIMD|MISD: alta disponibilidad y redundancia por votación|Tanenbaum divide MIMD en SMP (memoria compartida) y MPP (memoria distribuida)"],
+[0,"18","Inicialización de Linux","Arranque, GRUB 2, systemd y estructura FHS","Arranque: POST, BIOS/UEFI, MBR/GPT, GRUB 2, kernel, PID 1|grub.cfg se genera con update-grub (nunca a mano)|PID 1 (systemd/init) es el primer proceso|/root vive en la partición raíz por resiliencia|fsck -y repara incoherencias de inodos|/etc/shadow guarda las contraseñas cifradas"],
+[0,"31","Sistemas FAT y volúmenes LVM","FAT16, FAT32, exFAT y volúmenes lógicos","FAT32: límite de 4 GB por archivo|LVM: PV (discos físicos), VG (pool común), LV (partición lógica)|LVM amplía volúmenes en caliente y hace snapshots sin parar servicios"],
+[0,"15-17","Backup y recuperación ante desastres","Completo, incremental, diferencial, RTO y RPO","Incremental: limpia el bit de archivo; restaura último completo + TODOS los incrementales|Diferencial: NO limpia el bit; restaura último completo + ÚLTIMO diferencial|RTO = tiempo máximo de parada|RPO = pérdida máxima de datos tolerable|Regla 3-2-1 de almacenamiento de copias"],
+[1,"12","Familia IEEE 802","LLC, Ethernet, Wi-Fi, VLAN, 802.1X y STP","802.2 = subcapa LLC|802.3 Ethernet usa CSMA/CD|802.11 Wi-Fi usa CSMA/CA|802.1Q añade 4 bytes para VLAN|802.1X: autenticación por puerto (EAP sobre RADIUS/TACACS+)|802.1D = Spanning Tree (STP)"],
+[1,"37","Correo: IMAP, POP3, SMTP y puertos","Protocolos de correo y matriz de puertos","SMTP 25 · Submission/STARTTLS 587 · SMTPS 465|POP3 110 · POP3S 995|IMAP 143 · IMAPS 993|IMAP sincroniza en varios dispositivos|SMTP: transferencia entre servidores (MTA)"],
+[1,"70","SNMP, RMON, DMI y CMIP","Modelos de gestión de red","SNMPv3 añade cifrado (USM) y control de acceso (VACM)|SNMP v1/v2c: comunidad en texto plano|RMON1 llega a capa 2; RMON2 hasta capa 7|SNMP usa UDP 161 (agente) y 162 (traps)"],
+[1,"77","Topologías de red y dominios","Bus, anillo, estrella, malla y árbol","Switch: divide dominios de colisión, mantiene un único dominio de difusión|Router: divide dominios de colisión y de difusión|Malla completa: N·(N-1)/2 enlaces"],
+[2,"20","Ciberamenazas y CCN-CERT","Ransomware, phishing y Esquema Nacional de Seguridad","CCN-CERT: CERT gubernamental español para la AAPP|El ENS está regulado por el RD 311/2022|Categorías de sistemas: BÁSICA, MEDIA y ALTA"],
+[2,"22-24","El arsenal del CCN-CERT","Herramientas de ciberdefensa","LUCIA = gestión de incidentes|INES = informe/auditoría del ENS|CLARA y AGERO = hardening y auditoría de SO|REYES = ciberinteligencia e IoC|CARMEN = detección de APTs|ANA = análisis de malware"],
+[2,"39","CPD: Tier y hardening","Climatización, SAI, extinción y niveles Tier","Tier IV (TIA-942): tolerante a fallos, disponibilidad 99,995% (2N+1)|Tier I: sin redundancia|Pasillos fríos alimentan el frontal de los racks|Hardening reduce la superficie de ataque"],
+[2,"41","Sistemas IPS: tipos y arquitectura","IDS vs IPS: NIPS, HIPS, WIPS, NBA, DIPS","IDS: pasivo, analiza una copia del tráfico (SPAN)|IPS: activo, situado inline|HIPS protege las llamadas al sistema en el host|WIPS supervisa redes inalámbricas|NBA detecta anomalías de flujo (NetFlow)"],
+[2,"48","Monitorización de redes y sistemas","Nagios, Zabbix, PRTG, Icinga y más","NRPE ejecuta plugins en máquinas remotas (Nagios)|Zabbix usa una BD para métricas e históricos|Icinga es un fork de Nagios|Polling = activo; traps/syslog = pasivos"],
+[3,"34","Frontend vs Backend","HTML, CSS, JS, SPA, APIs y lenguajes backend","TypeScript es un superset tipado de JavaScript|JWT = Header, Payload y Signature|SPA: el renderizado se ejecuta en el cliente"],
+[3,"46-47","Arquitectura de 3 capas y Métrica v3","Capas de la aplicación y metodología de la AGE","3 capas: Presentación, Negocio y Datos|Métrica v3: EVS, ASI, DSI, CSI y MSI|ASI produce la especificación de requisitos|MSI: mantenimiento correctivo, adaptativo, evolutivo y perfectivo"],
+[3,"54","Docker y Kubernetes","Contenedores y orquestación","Pod = unidad mínima de despliegue en Kubernetes|ClusterIP = Service por defecto|Docker aísla con cgroups (recursos) y namespaces (visibilidad)"],
+[3,"63","Plataforma .NET y ensamblados","CLR, CIL, JIT, ensamblados y GAC","El CLR gestiona la ejecución; el JIT compila CIL a código máquina|Strong Name: clave pública, nombre, versión y firma digital|La GAC almacena los ensamblados compartidos"],
+[3,"64","ODMG, ODL/OQL y subredes","BD orientadas a objetos y direccionamiento IP","ODL define la estructura de clases|OQL: lenguaje declarativo de consulta para BD orientadas a objetos|Subred /26: 64 IPs totales y 62 utilizables"],
+[3,"71","SOAP vs REST","Servicios web: protocolo frente a estilo","SOAP: mensajes XML (Envelope = Header + Body) y contrato WSDL|REST: stateless, recursos por URI y verbos HTTP|PUT es idempotente; POST crea recursos"],
+[3,"75","SVN, Git y Mercurial","Control de versiones centralizado y distribuido","SVN: centralizado, revisiones numéricas incrementales|Git y Mercurial: distribuidos (DVCS), historia como DAG|Git identifica los commits con hashes SHA|git rebase reescribe la historia linealizando cambios|Flujo Git: Working Directory, Staging Area (Index), repositorio local"],
+[4,"79-80","Accesibilidad: WCAG y RD 1112/2018","WAI, WCAG, ATAG, UAAG y EN 301 549","El RD 1112/2018 exige el nivel AA de WCAG 2.1 en la AAPP|POUR: Perceptible, Operable, Comprensible y Robusto|ATAG: herramientas de autor (CMS); UAAG: navegadores"],
+[4,"EXTRA","Normas Técnicas de Interoperabilidad","Esquema Nacional de Interoperabilidad (RD 4/2010)","Expediente electrónico: Índice Electrónico firmado (garantiza la integridad)|Documento electrónico: contenido, metadatos mínimos y firma electrónica|Las NTI se regulan en el marco del ENI"],
+[5,"CE I","Constitución (I)","Título Preliminar y Título I","Art. 1.1, valores superiores: libertad, justicia, igualdad y pluralismo político|CE 1978: 169 artículos, Título Preliminar y 10 Títulos|Arts. 15-29: procedimiento preferente y sumario y recurso de amparo"],
+[5,"CE II","Constitución (II)","Corona, Cortes, Gobierno y reforma","Moción de censura (art. 113): incluye candidato y 1/10 de los Diputados|Reforma ordinaria: art. 167|Reforma agravada (art. 168): 2/3 de cada Cámara, disolución y referéndum"],
+[5,"L04","TREBEP: Estatuto del Empleo Público","RDL 5/2015: clases de personal y disciplina","Clases: funcionarios de carrera, interinos, laborales y eventuales|Interino por vacante: máximo 3 años|Pérdida de nacionalidad o inhabilitación: pierde la condición de funcionario|Evaluación del desempeño obligatoria"],
+[5,"L05","Igualdad y violencia de género","LO 3/2007 y LO 1/2004","Presencia equilibrada: ningún sexo por encima del 60% ni por debajo del 40%|Funcionarias víctimas de violencia de género: reducción de jornada y movilidad geográfica"],
+[5,"L06","Sociedad de la información y DNIe","LSSI-CE y DNI electrónico","El DNIe contiene dos certificados: Autenticación y Firma Cualificada|Las claves privadas se generan en el chip y no se extraen|Ley 34/2002 (LSSI-CE)"],
+[5,"L07","Protección de datos: RGPD y LOPDGDD","Principios, derechos ARSOPOL, DPD y EIPD","La responsabilidad proactiva exige demostrar el cumplimiento|El DPD es obligatorio en la AAPP|Brechas a la AEPD: máximo 72 horas|Derechos ARSOPOL: Acceso, Rectificación, Supresión, Oposición, Portabilidad, Limitación"],
+[5,"L09","Acceso electrónico y administración digital","Leyes 39/2015 y 40/2015: sede, Cl@ve, SIR","Personas jurídicas: obligadas a relacionarse electrónicamente|Cl@ve Ocasional (PIN) y Cl@ve Permanente|SIR conecta los registros de distintas AAPP|Notific@ = notificaciones; INSIDE = expediente electrónico"],
+[5,"L10","Agenda 2030 y ODS","ODS 9, 16 y 5 aplicados a las TIC públicas","ODS 9: industria, innovación e infraestructuras (TIC)|ODS 16: instituciones eficaces y transparentes|ODS 5: igualdad de género|Transformación digital verde: menos huella de carbono en los CPD"],
+[5,"L12","Ley 19/2013 de Transparencia","Publicidad activa y derecho de acceso","Plazo máximo para resolver: 1 mes|El silencio administrativo es DESESTIMATORIO|Reclamación ante el CTBG: sustitutiva del recurso de alzada"],
+[5,"L13","eIDAS y Ley 6/2020","Niveles de firma electrónica y servicios de confianza","Solo la firma cualificada equivale a la manuscrita|La Ley 6/2020 derogó la Ley 59/2003|Los certificados cualificados los emite un prestador cualificado|Reglamento UE 910/2014 (eIDAS)"],
+[5,"L14","Discapacidad y desigualdad real","RDL 1/2013: cupo de reserva y ajustes","Cupo en la OEP: al menos el 7% de las plazas|Al menos el 2% para discapacidad intelectual|Se exigen ajustes razonables en los exámenes"]];
+const $=s=>document.querySelector(s),g=$("#g"),N=D.length;
+const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const H=D.map(d=>nz(d.join(" ")));
+let st=new Set(),f=-1,q="",all=false;
+try{st=new Set(JSON.parse(localStorage.getItem("tai35")||"[]"))}catch(e){}
+const sv=()=>{try{localStorage.setItem("tai35",JSON.stringify([...st]))}catch(e){}};
+g.innerHTML=D.map(d=>`<article class="card"><button class="hd" aria-expanded="false"><span class="n">${d[1]}</span><span><b>${d[2]}</b><small>${d[3]}</small></span><span class="tg">▶</span></button><div class="bd"><ul>${d[4].split("|").map(x=>`<li>${x}</li>`).join("")}</ul><button class="ok"></button></div></article>`).join("");
+const C=[...g.children];
+$("#ch").innerHTML=["Todos",...B].map((b,i)=>`<button class="chip${i?"":" on"}" data-f="${i-1}">${b}</button>`).join("");
+function up(){let n=0;
+C.forEach((c,i)=>{const ok=st.has(i),sh=(f<0||D[i][0]==f)&&(!q||H[i].includes(q));
+c.classList.toggle("done",ok);c.hidden=!sh;if(sh)n++;
+c.querySelector(".ok").textContent=ok?"✔ Estudiado (deshacer)":"Marcar como estudiado"});
+document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",+b.dataset.f==f));
+$("#bar").style.width=st.size/N*100+"%";
+$("#pt").textContent="💰 Botín: "+st.size+" de "+N+" audios estudiados"+(st.size==N?" · ¡Tesoro completo!":"");
+$("#nr").textContent=n?"":"Ni un doblón por aquí. Prueba con otra búsqueda."}
+function op(c,v){c.classList.toggle("open",v);c.querySelector(".hd").setAttribute("aria-expanded",v)}
+g.onclick=e=>{const c=e.target.closest(".card");if(!c)return;const i=C.indexOf(c);
+if(e.target.closest(".ok")){st.has(i)?st.delete(i):st.add(i);sv();up()}
+else if(e.target.closest(".hd"))op(c,!c.classList.contains("open"))};
+$("#ch").onclick=e=>{const b=e.target.closest(".chip");if(b){f=+b.dataset.f;up()}};
+$("#q").oninput=e=>{q=nz(e.target.value.trim());up()};
+$("#rnd").onclick=()=>{f=-1;q="";$("#q").value="";up();
+let p=D.map((_,i)=>i).filter(i=>!st.has(i));if(!p.length)p=D.map((_,i)=>i);
+const c=C[p[Math.random()*p.length|0]];op(c,true);c.scrollIntoView({behavior:"smooth",block:"center"});
+c.classList.remove("fl");void c.offsetWidth;c.classList.add("fl")};
+$("#tgl").onclick=e=>{all=!all;C.forEach(c=>op(c,all));e.target.textContent=all?"Cerrar todos":"Abrir todos"};
+let rt;$("#rst").onclick=e=>{const b=e.target;
+if(b.dataset.s){st.clear();sv();up();b.textContent="Reiniciar botín";delete b.dataset.s;clearTimeout(rt)}
+else{b.dataset.s=1;b.textContent="¿Seguro? Pulsa otra vez";rt=setTimeout(()=>{b.textContent="Reiniciar botín";delete b.dataset.s},3000)}};
+for(let i=0;i<70;i++){const s=document.createElement("i");s.className="star";
+s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${Math.random()*3}s`;$(".scene").prepend(s)}
+up();
+</script></body></html>
