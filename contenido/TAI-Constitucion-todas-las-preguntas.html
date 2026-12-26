@@ -111,4 +111,49 @@ document.getElementById('shuffle').onclick=()=>{sel={};checked=false;document.ge
 shuffle();render();window.scrollTo(0,0)};
 document.getElementById('wipe').onclick=()=>{if(confirm('¿Borrar tu progreso y empezar de cero?')){mastered.clear();saveMastered();sel={};checked=false;render();window.scrollTo(0,0)}};
 shuffle();render();
-</script></body></html>
+</script>
+<!-- coleccion-tai-volver: botón para volver a la portada -->
+<script>
+(function () {
+  var HREF = "../index.html";
+  function add() {
+    if (document.getElementById("coleccion-tai-volver")) return;
+    var host = document.createElement("div");
+    host.id = "coleccion-tai-volver";
+    host.style.cssText = "position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;margin:0;padding:0;transition:transform .25s ease,opacity .25s ease;";
+    var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
+    root.innerHTML =
+      '<style>' +
+      'a{all:initial;display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;' +
+      'padding:8px 14px;border-radius:999px;cursor:pointer;' +
+      'background:rgba(28,20,13,.92);color:#e8cd86;border:1px solid #c9a24a;' +
+      'font:600 14px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.02em;' +
+      'box-shadow:0 4px 14px rgba(0,0,0,.35);transition:background .2s,color .2s}' +
+      'a:hover,a:focus-visible{background:#c9a24a;color:#1c140d;outline:none}' +
+      '@media print{a{display:none}}' +
+      '</style>' +
+      '<a href="' + HREF + '" title="Volver a Colección TAI" aria-label="Volver a Colección TAI">&larr; Colección TAI</a>';
+    document.body.appendChild(host);
+    // Hueco al final para que el botón no tape lo último de la página.
+    var extra = document.createElement("div");
+    extra.setAttribute("aria-hidden", "true");
+    extra.style.cssText = "height:64px;margin:0;padding:0;border:0;";
+    document.body.appendChild(extra);
+    // Se esconde al bajar y vuelve al subir o al llegar arriba o al final.
+    var last = window.scrollY, ticking = false;
+    function show(v) { host.style.transform = v ? "" : "translateY(160%)"; host.style.opacity = v ? "" : "0"; }
+    window.addEventListener("scroll", function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY, d = document.documentElement;
+        var abajo = y + window.innerHeight >= d.scrollHeight - 80;
+        if (y < 40 || abajo || y < last - 4) show(true); else if (y > last + 4) show(false);
+        last = y; ticking = false;
+      });
+    }, { passive: true });
+    host.addEventListener("focusin", function () { show(true); });
+  }
+  if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
+})();
+</script>
+</body></html>

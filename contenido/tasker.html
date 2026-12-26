@@ -155,7 +155,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
     if (document.getElementById("coleccion-tai-volver")) return;
     var host = document.createElement("div");
     host.id = "coleccion-tai-volver";
-    host.style.cssText = "position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;margin:0;padding:0;";
+    host.style.cssText = "position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483647;margin:0;padding:0;transition:transform .25s ease,opacity .25s ease;";
     var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
     root.innerHTML =
       '<style>' +
@@ -169,6 +169,24 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
       '</style>' +
       '<a href="' + HREF + '" title="Volver a Colección TAI" aria-label="Volver a Colección TAI">&larr; Colección TAI</a>';
     document.body.appendChild(host);
+    // Hueco al final para que el botón no tape lo último de la página.
+    var extra = document.createElement("div");
+    extra.setAttribute("aria-hidden", "true");
+    extra.style.cssText = "height:64px;margin:0;padding:0;border:0;";
+    document.body.appendChild(extra);
+    // Se esconde al bajar y vuelve al subir o al llegar arriba o al final.
+    var last = window.scrollY, ticking = false;
+    function show(v) { host.style.transform = v ? "" : "translateY(160%)"; host.style.opacity = v ? "" : "0"; }
+    window.addEventListener("scroll", function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY, d = document.documentElement;
+        var abajo = y + window.innerHeight >= d.scrollHeight - 80;
+        if (y < 40 || abajo || y < last - 4) show(true); else if (y > last + 4) show(false);
+        last = y; ticking = false;
+      });
+    }, { passive: true });
+    host.addEventListener("focusin", function () { show(true); });
   }
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();

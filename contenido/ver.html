@@ -16,6 +16,8 @@
     font:600 14px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.02em;
     box-shadow:0 4px 14px rgba(0,0,0,.35);transition:background .2s,color .2s}
   #volver:hover,#volver:focus-visible{background:#c9a24a;color:#1c140d;outline:none}
+  #volver{transition:background .2s,color .2s,transform .25s ease,opacity .25s ease}
+  #volver.oculto{transform:translateY(160%);opacity:0}
 </style>
 </head>
 <body>
@@ -45,6 +47,21 @@
       if (c) c.remove();
       try { if (f.contentDocument && f.contentDocument.title) document.title = f.contentDocument.title; } catch (e) {}
       try { f.focus(); } catch (e) {}
+      // Igual que en el resto de páginas: el botón se esconde al bajar y vuelve al subir.
+      try {
+        var w = f.contentWindow, btn = document.getElementById("volver"), last = w.scrollY, ticking = false;
+        w.addEventListener("scroll", function () {
+          if (ticking) return; ticking = true;
+          requestAnimationFrame(function () {
+            var y = w.scrollY, d = w.document.documentElement;
+            var abajo = y + w.innerHeight >= d.scrollHeight - 80;
+            if (y < 40 || abajo || y < last - 4) btn.classList.remove("oculto");
+            else if (y > last + 4) btn.classList.add("oculto");
+            last = y; ticking = false;
+          });
+        }, { passive: true });
+        btn.addEventListener("focus", function () { btn.classList.remove("oculto"); });
+      } catch (e) {}
     });
     document.body.insertBefore(f, document.getElementById("volver"));
   }
